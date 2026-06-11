@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Velos</title>
+    <link rel="stylesheet" href="src/popup.css" />
+  </head>
+  <body>
+    <main class="popup-shell">
+      <header class="popup-brandbar">
+        <p class="popup-brandbar__name">Velos</p>
+      </header>
+
+      <form id="blocked-sites-form" class="popup-card popup-form">
+        <section class="popup-section">
+          <div class="popup-section-heading popup-section-heading--row">
+            <div>
+              <p class="popup-label">Blocked Sites</p>
+              <p class="popup-section-copy">
+                One host per line. These sites stop on the quote screen and
+                can only unlock for up to three hours. Adult sites are also
+                blocked automatically, including flagged adult webtoon domains.
+              </p>
+            </div>
+            <button class="popup-ghost" id="use-current-site" type="button">
+              Use current site
+            </button>
+          </div>
+
+          <label class="popup-stack" for="blocked-hosts-text">
+            <span class="popup-stack__row">
+              <span>Block list</span>
+              <span class="popup-muted" id="current-host">No active web page</span>
+            </span>
+            <textarea
+              class="popup-textarea"
+              id="blocked-hosts-text"
+              rows="8"
+              placeholder="x.com&#10;instagram.com&#10;youtube.com"
+            ></textarea>
+          </label>
+
+          <div class="popup-actions">
+            <button class="popup-button popup-button--wide" type="submit">
+              Update
+            </button>
+          </div>
+
+          <div class="popup-break-card">
+            <div class="popup-break-copy">
+              <p class="popup-break-title">Take a break</p>
+              <p class="popup-break-text">
+                Opens non-adult blocked sites for 1 hour. Adult sites stay blocked.
+                Available again 24 hours after the break ends.
+              </p>
+            </div>
+            <button class="popup-ghost" id="take-daily-break" type="button">
+              Take a break
+            </button>
+          </div>
+          <p id="daily-break-status" class="popup-status" aria-live="polite" hidden></p>
+          <p id="blocked-sites-status" class="popup-status" aria-live="polite" hidden></p>
+        </section>
+      </form>
+
+      <section class="popup-card popup-auth-card">
+        <div class="popup-section-heading">
+          <p class="popup-label">Authentication</p>
+        </div>
+
+        <div class="popup-auth-panel">
+          <div class="popup-auth-qr-shell" id="totp-qr-shell" hidden>
+            <div class="popup-auth-qr" id="totp-qr-display" role="img" aria-label="TOTP QR code"></div>
+          </div>
+
+          <div class="popup-auth-stage" id="auth-stage-idle">
+            <button
+              class="popup-button popup-button--wide"
+              id="toggle-authenticator-setup"
+              type="button"
+            >
+              Configure
+            </button>
+          </div>
+
+          <div class="popup-auth-stage" id="auth-stage-secret" hidden>
+            <div class="popup-inline-actions">
+              <button class="popup-button popup-button--wide" id="start-auth-check" type="button">
+                Verify
+              </button>
+            </div>
+          </div>
+
+          <div class="popup-auth-stage" id="auth-stage-verify" hidden>
+            <div class="popup-otp" id="auth-otp-inputs" data-otp-group="auth-check">
+              <input class="popup-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="0" aria-label="Digit 1" />
+              <input class="popup-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="1" aria-label="Digit 2" />
+              <input class="popup-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="2" aria-label="Digit 3" />
+              <input class="popup-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="3" aria-label="Digit 4" />
+              <input class="popup-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="4" aria-label="Digit 5" />
+              <input class="popup-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="5" aria-label="Digit 6" />
+            </div>
+            <div class="popup-inline-actions">
+              <button class="popup-button popup-button--wide" id="verify-authenticator" type="button">
+                Confirm
+              </button>
+            </div>
+          </div>
+
+          <p id="auth-status" class="popup-status" aria-live="polite" hidden></p>
+        </div>
+      </section>
+    </main>
+
+    <script src="src/vendor/qrcode.js"></script>
+    <script src="src/popup.js"></script>
+  </body>
+</html>
