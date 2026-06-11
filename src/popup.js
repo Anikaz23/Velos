@@ -9,7 +9,8 @@ const extensionApi = globalThis.browser ?? globalThis.chrome;
 const DEFAULT_SETTINGS = {
   searchOnlyRules: {
     youtube: { enabled: true },
-    reddit: { enabled: true }
+    reddit: { enabled: true },
+    amazon: { enabled: true }
   },
   hardBlock: {
     enabled: true,
@@ -58,6 +59,8 @@ const authStageVerify = document.getElementById("auth-stage-verify");
 const authOtpInputs = Array.from(
   document.querySelectorAll("#auth-otp-inputs .popup-otp__digit")
 );
+const bypassLogListNode = document.getElementById("bypass-log-list");
+const bypassLogEmptyNode = document.getElementById("bypass-log-empty");
 
 let currentHost = "";
 let currentSettings = null;
@@ -87,9 +90,80 @@ async function init() {
   verifyAuthenticatorButton?.addEventListener("click", onVerifyAuthenticator);
   installOtpGroupHandlers(authOtpInputs);
   await renderDailyBreakState();
+  await renderBypassLog();
+  extensionApi.storage.onChanged.addListener(() => {
+    void renderBypassLog();
+  });
   window.setInterval(() => {
     void renderDailyBreakState();
+    void renderBypassLog();
   }, 30000);
+}
+
+async function renderBypassLog() {
+  if (!bypassLogListNode || !bypassLogEmptyNode) {
+    return;
+  }
+
+  const [{ bypassLog = [] }, { activeBypasses = {} }] = await Promise.all([
+    extensionApi.storage.sync.get({ bypassLog: [] }),
+    extensionApi.storage.local.get({ activeBypasses: {} })
+  ]);
+  const entries = (Array.isArray(bypassLog) ? bypassLog : []).slice(0, 6);
+  bypassLogListNode.replaceChildren();
+  bypassLogEmptyNode.hidden = entries.length > 0;
+
+  const now = Date.now();
+  for (const entry of entries) {
+    const host = normalizeHost(String(entry?.host || "")) || "unknown";
+    const active = activeBypasses[host];
+    const isActive =
+      Boolean(active) && typeof active.expiresAt === "number" && active.expiresAt > now;
+
+    const item = document.createElement("li");
+    item.className = "popup-log__item";
+
+    const row = document.createElement("div");
+    row.className = "popup-log__row";
+    const hostNode = document.createElement("span");
+    hostNode.className = "popup-log__host";
+    hostNode.textContent = host;
+    const metaNode = document.createElement("span");
+    metaNode.className = isActive
+      ? "popup-log__meta popup-log__meta--active"
+      : "popup-log__meta";
+    metaNode.textContent = isActive
+      ? `${formatDuration(active.expiresAt - now)} left`
+      : formatLogTimestamp(entry?.createdAt);
+    row.append(hostNode, metaNode);
+
+    const reasonNode = document.createElement("p");
+    reasonNode.className = "popup-log__reason";
+    const minutes = Number(entry?.minutes) || 0;
+    reasonNode.textContent = `${minutes}m — ${String(entry?.reason || "").trim()}`;
+
+    item.append(row, reasonNode);
+    bypassLogListNode.appendChild(item);
+  }
+}
+
+function formatLogTimestamp(isoString) {
+  const time = Date.parse(String(isoString || ""));
+  if (Number.isNaN(time)) {
+    return "";
+  }
+
+  const deltaMs = Date.now() - time;
+  if (deltaMs < 60 * 1000) {
+    return "just now";
+  }
+  if (deltaMs < 60 * 60 * 1000) {
+    return `${Math.floor(deltaMs / 60000)}m ago`;
+  }
+  if (deltaMs < 24 * 60 * 60 * 1000) {
+    return `${Math.floor(deltaMs / 3600000)}h ago`;
+  }
+  return `${Math.floor(deltaMs / 86400000)}d ago`;
 }
 
 async function onSaveBlockedSites(event) {
@@ -103,7 +177,8 @@ async function onSaveBlockedSites(event) {
   const settings = {
     searchOnlyRules: {
       youtube: { enabled: true },
-      reddit: { enabled: true }
+      reddit: { enabled: true },
+      amazon: { enabled: true }
     },
     hardBlock: {
       enabled: true,
@@ -596,7 +671,8 @@ function generateBase32Secret() {
 function normalizeSearchOnlyRules(storedRules = {}) {
   return {
     youtube: { enabled: true },
-    reddit: { enabled: true }
+    reddit: { enabled: true },
+    amazon: { enabled: true }
   };
 }
 

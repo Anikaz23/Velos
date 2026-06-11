@@ -39,6 +39,9 @@ async function main() {
     const redditWorkflow = await capture("redditWorkflow", () =>
       checkRedditWorkflow(browser)
     );
+    const amazonWorkflow = await capture("amazonWorkflow", () =>
+      checkAmazonWorkflow(browser)
+    );
     const hardBlockWorkflow =
       popupWorkflow.ok && popupWorkflow.value?.persistedSecret
         ? await capture("hardBlockWorkflow", () =>
@@ -63,6 +66,7 @@ async function main() {
           popupWorkflow,
           youtubeWorkflow,
           redditWorkflow,
+          amazonWorkflow,
           hardBlockWorkflow,
           dailyBreakWorkflow
         },
@@ -603,6 +607,102 @@ async function checkRedditWorkflow(browser) {
   }
 }
 
+async function checkAmazonWorkflow(browser) {
+  const homePage = await browser.newPage();
+  let step = "open-home";
+
+  try {
+    await homePage.goto("https://www.amazon.com/", {
+      waitUntil: "domcontentloaded",
+      timeout: 60000
+    });
+    step = "wait-overlay";
+    await homePage.waitForSelector("#focus-search-overlay", { timeout: 30000 });
+    await homePage.waitForSelector(".focus-search-overlay__input", { timeout: 10000 });
+    // Amazon home occasionally fires a late self-navigation; let it settle.
+    await delay(2000);
+
+    step = "read-home-state";
+    const homeState = await evaluateWithRetry(homePage, () => ({
+      overlayPresent: Boolean(document.getElementById("focus-search-overlay")),
+      focusMode: document.documentElement.dataset.focusMode || "",
+      overlayTheme: document.getElementById("focus-search-overlay")?.dataset.theme || ""
+    }));
+    ensure(
+      homeState.overlayPresent &&
+        homeState.focusMode === "amazon-blocked-surface" &&
+        homeState.overlayTheme === "amazon",
+      "Amazon home did not render the blocked-surface overlay.",
+      homeState
+    );
+
+    step = "submit-search";
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        await homePage.waitForSelector(".focus-search-overlay__input", { timeout: 10000 });
+        await fillAndSubmit(homePage, ".focus-search-overlay__input", "usb c cable");
+        break;
+      } catch (error) {
+        const message = String(error);
+        const retryable =
+          message.includes("Execution context was destroyed") ||
+          message.includes("Cannot find context with specified id") ||
+          message.includes("detached");
+        if (attempt === 1 || !retryable) {
+          throw error;
+        }
+        await delay(2000);
+      }
+    }
+    step = "wait-results-url";
+    await waitForUrl(homePage, /amazon\.com\/s/, 30000);
+    step = "wait-results-mode";
+    await waitForCondition(
+      homePage,
+      () =>
+        document.documentElement.dataset.focusMode === "amazon-results" &&
+        !document.getElementById("focus-search-overlay"),
+      20000
+    );
+    await delay(2000);
+
+    step = "read-results";
+    // Amazon can fire a follow-up navigation right after results load.
+    const resultsState = await evaluateWithRetry(homePage, () => {
+      const isVisible = (selector) => {
+        const node = document.querySelector(selector);
+        if (!node) {
+          return false;
+        }
+        const style = window.getComputedStyle(node);
+        return style.display !== "none" && style.visibility !== "hidden";
+      };
+
+      return {
+        url: window.location.href,
+        focusMode: document.documentElement.dataset.focusMode || "",
+        resultsPresent: Boolean(
+          document.querySelector("[data-component-type='s-search-result']")
+        ),
+        sponsoredVisible: isVisible("[data-component-type='sp-sponsored-result']")
+      };
+    });
+    ensure(
+      resultsState.focusMode === "amazon-results" &&
+        resultsState.resultsPresent &&
+        !resultsState.sponsoredVisible,
+      "Amazon search results did not load in stripped mode.",
+      resultsState
+    );
+
+    return { homeState, resultsState };
+  } catch (error) {
+    throw new Error(`[amazon:${step}] ${error instanceof Error ? error.message : error}`);
+  } finally {
+    await homePage.close();
+  }
+}
+
 async function checkHardBlockWorkflow(browser, extensionId, totpSecret) {
   const page = await browser.newPage();
 
@@ -612,12 +712,13 @@ async function checkHardBlockWorkflow(browser, extensionId, totpSecret) {
       timeout: 60000
     });
     await page.waitForSelector("#focus-hard-block-overlay", { timeout: 30000 });
-    await page.click("#focus-hard-block-toggle");
+    await clickNode(page, "#focus-hard-block-toggle");
     await waitForCondition(
       page,
       () => !document.getElementById("focus-hard-block-drawer")?.hidden,
       8000
     );
+    await delay(300);
 
     const initialState = await page.evaluate(() => ({
       minutesMax:
@@ -635,12 +736,8 @@ async function checkHardBlockWorkflow(browser, extensionId, totpSecret) {
 
     await replaceInputValue(page, "#focus-hard-block-reason", "short");
     await replaceInputValue(page, "#focus-hard-block-minutes", "1");
-    await page.click(".focus-hard-block-form .focus-hard-block-button");
-    await waitForText(
-      page,
-      ".focus-hard-block-error",
-      "Add a specific reason before unlocking."
-    );
+    await clickNode(page, ".focus-hard-block-form .focus-hard-block-button");
+    await waitForHardBlockError(page, "Add a specific reason before unlocking.");
 
     await replaceInputValue(
       page,
@@ -649,15 +746,15 @@ async function checkHardBlockWorkflow(browser, extensionId, totpSecret) {
     );
     await replaceInputValue(page, "#focus-hard-block-minutes", "500");
     await fillOtpGroup(page, ".focus-otp[data-otp-group='hard-block']", "000000");
-    await page.click(".focus-hard-block-form .focus-hard-block-button");
-    await waitForText(page, ".focus-hard-block-error", "That code did not match.");
+    await clickNode(page, ".focus-hard-block-form .focus-hard-block-button");
+    await waitForHardBlockError(page, "That code did not match.");
 
     await fillOtpGroup(
       page,
       ".focus-otp[data-otp-group='hard-block']",
       await generateTotpCode(totpSecret)
     );
-    await page.click(".focus-hard-block-form .focus-hard-block-button");
+    await clickNode(page, ".focus-hard-block-form .focus-hard-block-button");
     const unlocked = await waitForCondition(
       page,
       () => !document.getElementById("focus-hard-block-overlay"),
@@ -851,6 +948,8 @@ async function fillAndSubmit(page, selector, value) {
   await page.click(selector, { clickCount: 3 });
   await page.type(selector, value);
   await delay(200);
+  // Some sites (Amazon) steal focus after load; re-click so Enter hits the overlay input.
+  await page.click(selector);
   await page.keyboard.press("Enter");
 }
 
@@ -880,9 +979,47 @@ async function fillOtpGroup(page, groupSelector, value) {
     if (hiddenInput) {
       hiddenInput.value = "";
     }
+    document
+      .querySelector(`${selector} .focus-otp__digit[data-otp-index='0']`)
+      ?.focus();
   }, groupSelector);
-  await page.click(`${groupSelector} .focus-otp__digit[data-otp-index='0']`);
   await page.keyboard.type(value);
+}
+
+async function clickNode(page, selector) {
+  await page.$eval(selector, (node) => node.click());
+}
+
+async function waitForHardBlockError(page, expectedText) {
+  try {
+    await waitForText(page, ".focus-hard-block-error", expectedText);
+  } catch (error) {
+    throw new Error(
+      `${error.message} :: expected "${expectedText}" :: ${JSON.stringify(
+        await getHardBlockState(page)
+      )}`
+    );
+  }
+}
+
+async function evaluateWithRetry(page, fn, attempts = 8) {
+  let lastError;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      return await page.evaluate(fn);
+    } catch (error) {
+      lastError = error;
+      const message = String(error);
+      if (
+        !message.includes("Execution context was destroyed") &&
+        !message.includes("Cannot find context with specified id")
+      ) {
+        throw error;
+      }
+      await delay(500);
+    }
+  }
+  throw lastError;
 }
 
 async function waitForUrl(page, pattern, timeoutMs) {
@@ -938,7 +1075,9 @@ async function waitForCondition(page, predicate, timeoutMs, ...args) {
   if (options?.returnBoolean) {
     return false;
   }
-  throw new Error("Timed out waiting for page condition");
+  throw new Error(
+    `Timed out waiting for page condition: ${String(predicate).replace(/\s+/g, " ").slice(0, 160)}`
+  );
 }
 
 async function getHardBlockState(page) {

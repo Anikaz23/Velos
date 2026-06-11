@@ -6,6 +6,7 @@ Current rules:
 
 - `YouTube`: home and browse surfaces stay on YouTube but the feed UI is stripped away; watch pages keep the video and comments while losing the recommendation rail
 - `Reddit`: direct subreddit and thread utility remains, while feed-style discovery surfaces are stripped down or hidden
+- `Amazon`: home, deals, and browse surfaces become a search-only screen; results, product, cart, and checkout pages stay usable with sponsored/recommendation modules hidden
 - Hard-block defaults: `X`, `Twitter`, `Instagram`, `TikTok`, and `Facebook`
 
 Blocked surfaces are handled in place:
@@ -16,13 +17,16 @@ Blocked surfaces are handled in place:
 ## Files
 
 - `manifest.json`: extension definition
+- `icons/`: toolbar and store icons (regenerate with `node scripts/make-icons.js`)
 - `src/content.js`: in-page stripping logic and hard-block overlay behavior
 - `src/content.css`: dark overlay and in-page notice styling
-- `src/background.js`: default settings bootstrap
-- `popup.html`: the only setup surface for stripped mode, TOTP authentication setup, and the blocked-site list
-- `src/popup.js`: popup settings logic and current-site toggle
+- `src/background.js`: default settings bootstrap, quote fetching, adult-domain blocklist
+- `popup.html`: the only setup surface for the blocked-site list, daily break, TOTP authentication setup, and the recent-unlocks log
+- `src/popup.js`: popup settings logic, current-site shortcut, and unlock-log rendering
 - `src/popup.css`: dark popup styling
 - `scripts/check-static.js`: non-browser regression check for route gating, TOTP, breaks, bypass cleanup, and the 3-hour unlock cap
+- `scripts/check-popup.js`: real-Chrome popup smoke test (screenshot + unlock-log render)
+- `scripts/check-chrome.js`: full end-to-end suite in real Chrome (popup, YouTube, Reddit, Amazon, hard block, daily break)
 
 ## Load In Chrome Or Arc For Quick Testing
 
@@ -101,4 +105,4 @@ For full-block sites, add domains from the popup or directly in the hard-block h
 
 - Add per-site custom bypass durations
 - Add an export or backup flow for settings
-- Add stricter logging or cooldowns after repeated unlocks
+- Add cooldowns after repeated unlocks

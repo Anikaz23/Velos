@@ -54,6 +54,11 @@ function checkConstants() {
       /const MAX_BYPASS_MINUTES = 180;/,
       `${file} should cap bypasses at 180 minutes`
     );
+    assert.match(
+      source,
+      /amazon:\s*\{\s*enabled:\s*true\s*\}/,
+      `${file} should enable the Amazon stripped mode`
+    );
   }
 
   const popupHtml = read("popup.html");
@@ -77,6 +82,16 @@ function checkConstants() {
     contentSource,
     /hosts:\s*\["reddit\.com",\s*"www\.reddit\.com",\s*"new\.reddit\.com",\s*"old\.reddit\.com"\]/,
     "Reddit site rules should include the supported host variants"
+  );
+  assert.match(
+    contentSource,
+    /hosts:\s*\["amazon\.com",\s*"www\.amazon\.com",\s*"smile\.amazon\.com",\s*"m\.amazon\.com"\]/,
+    "Amazon site rules should include the supported host variants"
+  );
+  assert.match(
+    contentSource,
+    /focus-hard-block-form" novalidate/,
+    "hard-block form must disable native validation so the JS handler can clamp minutes"
   );
 }
 
@@ -217,6 +232,13 @@ function checkContentHelpers() {
     "thread"
   );
 
+  assert.equal(content.getAmazonPageType("/"), "blocked-surface");
+  assert.equal(content.getAmazonPageType("/deals"), "blocked-surface");
+  assert.equal(content.getAmazonPageType("/s"), "results");
+  assert.equal(content.getAmazonPageType("/dp/B01ABCDEF"), "product");
+  assert.equal(content.getAmazonPageType("/gp/cart/view.html"), "cart");
+  assert.equal(content.getPageType("amazon", "/gp/goldbox"), "blocked-surface");
+
   assert.equal(
     content.findMatchingHost(["reddit.com", "old.reddit.com"], "old.reddit.com"),
     "old.reddit.com"
@@ -322,6 +344,9 @@ function createPopupContext() {
           get: async (defaults) => defaults,
           set: async () => {},
           remove: async () => {}
+        },
+        onChanged: {
+          addListener() {}
         }
       }
     },
@@ -335,7 +360,8 @@ function createPopupContext() {
     },
     document: {
       getElementById: getElement,
-      querySelectorAll: () => []
+      querySelectorAll: () => [],
+      createElement: () => makeFakeElement()
     }
   };
 

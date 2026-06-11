@@ -75,7 +75,8 @@ const ADULT_WEBTOON_MATURE_KEYWORDS = Object.freeze([
 const DEFAULT_SETTINGS = {
   searchOnlyRules: {
     youtube: { enabled: true },
-    reddit: { enabled: true }
+    reddit: { enabled: true },
+    amazon: { enabled: true }
   },
   hardBlock: {
     enabled: true,
@@ -158,7 +159,8 @@ extensionApi.runtime.onMessage.addListener((message, sender, sendResponse) => {
 function normalizeSearchOnlyRules(storedRules = {}) {
   return {
     youtube: { enabled: true },
-    reddit: { enabled: true }
+    reddit: { enabled: true },
+    amazon: { enabled: true }
   };
 }
 

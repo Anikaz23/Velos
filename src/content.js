@@ -5,7 +5,8 @@ const extensionApi = globalThis.browser ?? globalThis.chrome;
 const DEFAULT_SETTINGS = {
   searchOnlyRules: {
     youtube: { enabled: true },
-    reddit: { enabled: true }
+    reddit: { enabled: true },
+    amazon: { enabled: true }
   },
   hardBlock: {
     enabled: true,
@@ -40,7 +41,6 @@ const SITE_RULES = [
     key: "youtube",
     name: "YouTube",
     hosts: ["youtube.com", "www.youtube.com", "m.youtube.com"],
-    searchInputSelectors: ["input#search", "input[name='search_query']"],
     apply(pageType) {
       document.documentElement.dataset.focusMode = `youtube-${pageType}`;
       injectSiteStyle("focus-youtube-style", youtubeCss());
@@ -593,10 +593,6 @@ async function getHardBlockMatch(hostname, hardBlock) {
   return { key: "", type: "none" };
 }
 
-function isHardBlockedHost(hostname, hardBlock) {
-  return Boolean(findMatchingHost(hardBlock.hosts || [], hostname));
-}
-
 function hostMatches(hosts, hostname) {
   return Boolean(findMatchingHost(hosts, hostname));
 }
@@ -956,7 +952,8 @@ function applyHardBlockOverlay(
           </button>
         </section>
         <div class="focus-hard-block-unlock" id="focus-hard-block-drawer" hidden>
-          <form class="focus-hard-block-form">
+          <!-- novalidate: minutes over the cap must reach the JS handler so it can clamp to 3 hours -->
+          <form class="focus-hard-block-form" novalidate>
             <div class="focus-hard-block-field" id="focus-hard-block-reason-field">
               <label class="focus-hard-block-label" for="focus-hard-block-reason">Reason</label>
               <textarea id="focus-hard-block-reason" name="reason" rows="4" class="focus-hard-block-textarea" placeholder="What exactly are you here to do?"></textarea>
@@ -1307,19 +1304,6 @@ function syncHardBlockDrawer(overlay) {
 
   if (toggle instanceof HTMLButtonElement) {
     toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
-  }
-}
-
-function focusSearchInput(selectors) {
-  for (const selector of selectors) {
-    const input = document.querySelector(selector);
-    if (input instanceof HTMLElement) {
-      input.focus();
-      if ("select" in input && typeof input.select === "function") {
-        input.select();
-      }
-      return;
-    }
   }
 }
 
@@ -2152,7 +2136,6 @@ async function loadSettings() {
     extensionApi.storage.sync.get(DEFAULT_SETTINGS),
     extensionApi.storage.local.get({ hardBlockTotpSecret: "" })
   ]);
-  const hosts = Array.isArray(stored?.hardBlock?.hosts) ? stored.hardBlock.hosts : [];
   return {
     searchOnlyRules: normalizeSearchOnlyRules(stored.searchOnlyRules),
     hardBlock: {
@@ -2199,7 +2182,8 @@ async function appendBypassLog(entry) {
 function normalizeSearchOnlyRules(storedRules = {}) {
   return {
     youtube: { enabled: true },
-    reddit: { enabled: true }
+    reddit: { enabled: true },
+    amazon: { enabled: true }
   };
 }
 
