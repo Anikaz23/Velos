@@ -36,21 +36,55 @@ Blocked surfaces are handled in place:
 4. Click the extension icon to open the popup.
 5. Configure your authenticator in the popup before relying on hard-block mode.
 
-## Convert To Safari
+## Safari Project
 
-Safari uses Apple wrapping around a standard Web Extension.
+The Safari wrapper has already been generated in this repo:
 
-1. Open Terminal.
-2. Run:
+- `safari/Velos/Velos/Velos.xcodeproj`
+
+To run it:
+
+1. Open `safari/Velos/Velos/Velos.xcodeproj` in Xcode.
+2. Set your Apple developer team on the app and extension targets if Xcode asks.
+3. The project is prefilled with `com.anikaitkadamb.velos`; change it in Xcode if you want a different reverse-DNS prefix before signing.
+4. Run the `Velos (macOS)` app target once to install the extension into Safari.
+5. In Safari, open `Settings > Extensions` and enable `Velos`.
+
+## Local Safari Build Without Apple Signing
+
+If you just want Velos running on your own Mac and do not care about Apple team signing, use:
 
 ```bash
-xcrun safari-web-extension-converter /Users/anikaitkadamb/CHub/focus-web-extension
+bash scripts/build-safari-local.sh
+bash scripts/install-safari-local.sh
 ```
 
-3. Open the generated Xcode project.
-4. Pick your Apple developer team if Xcode asks.
-5. Run the app target once to install the extension into Safari.
-6. In Safari, open `Settings > Extensions` and enable `Velos`.
+That script:
+
+- builds the `Velos (macOS)` target with Xcode's local ad-hoc "Sign to Run Locally" signing
+- writes a stable app bundle to `dist/Velos.app`
+- also creates `dist/Velos-macOS-local.zip`
+- `scripts/install-safari-local.sh` installs the current build to a single canonical app path and re-registers the Safari extension
+
+After it finishes:
+
+1. Keep a single installed copy of Velos on disk. If you have old copies in `/Applications`, `~/Applications`, or earlier build folders, remove or replace them instead of leaving multiple `Velos.app` bundles around.
+2. Prefer installing the current build to `/Applications/Velos.app` with `bash scripts/install-safari-local.sh` before opening it, so Safari tracks one stable host app path.
+2. Open Safari.
+3. Go to `Safari > Settings > Extensions`.
+4. Enable `Velos`.
+
+If Velos ever "builds but doesn't show up", the usual causes are:
+
+- the app bundle was compiled without a valid local app-extension signature
+- Safari is still tracking a different `Velos.app` copy than the one you just built
+
+The helper script above uses the build settings that produce a Safari-visible local app on a personal Mac. The safest setup is one canonical `Velos.app` install path that you reuse for every rebuild.
+
+Notes:
+
+- The generated project includes both macOS and iOS Safari targets.
+- The project references the root `manifest.json`, `src/`, `icons/`, and `popup.html`, so future web-extension edits stay in sync automatically.
 
 ## Hard-Block Behavior
 
@@ -83,7 +117,7 @@ That script checks the core workflow helpers without launching Chrome or Safari.
 12. Visit Reddit home and confirm feed browsing is stripped down instead of being replaced by a fake page.
 13. Open a Reddit thread or subreddit and confirm the main discussion remains while recommendation-heavy side modules are reduced.
 
-For Safari specifically, convert it with `xcrun safari-web-extension-converter`, run it from Xcode, enable the extension in Safari settings, and then repeat the same test flow.
+For Safari specifically, open `safari/Velos/Velos/Velos.xcodeproj`, run it from Xcode, enable the extension in Safari settings, and then repeat the same test flow.
 
 ## Add More Sites
 

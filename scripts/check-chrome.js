@@ -9,6 +9,7 @@ const BROWSER_EXECUTABLE =
   process.env.FOCUS_BROWSER_EXECUTABLE ||
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const TEST_BLOCKED_HOST = "example.com";
+const REMOVE_TEST_HOST = "remove-me.example.com";
 
 async function main() {
   await fs.rm(PROFILE_DIR, { recursive: true, force: true });
@@ -106,16 +107,15 @@ async function checkPopupWorkflow(browser, extensionId) {
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForSelector("#blocked-sites-form", { timeout: 15000 });
 
-    await replaceInputValue(page, "#blocked-hosts-text", TEST_BLOCKED_HOST);
+    await replaceInputValue(page, "#blocked-host-input", TEST_BLOCKED_HOST);
     await page.click("#blocked-sites-form button[type='submit']");
-    await waitForText(page, "#blocked-sites-status", "Blocked sites updated.");
+    await waitForText(page, "#blocked-sites-status", `${TEST_BLOCKED_HOST} added.`);
 
-    const savedHosts = await page.$eval("#blocked-hosts-text", (node) =>
-      node.value
-        .split(/\n+/)
-        .map((value) => value.trim())
-        .filter(Boolean)
-    );
+    const savedHosts = (
+      await getStorage(page, "sync", {
+        hardBlock: { hosts: [] }
+      })
+    ).hardBlock.hosts;
     ensure(
       savedHosts.length === 1 && savedHosts[0] === TEST_BLOCKED_HOST,
       "Blocked host list did not save the expected host.",
@@ -209,6 +209,51 @@ async function checkPopupWorkflow(browser, extensionId) {
         configuredState.persistedSecret === pendingState.pendingSecret,
       "Configured authentication state did not collapse correctly.",
       configuredState
+    );
+
+    await replaceInputValue(page, "#blocked-host-input", REMOVE_TEST_HOST);
+    await page.click("#blocked-sites-form button[type='submit']");
+    await waitForText(page, "#blocked-sites-status", `${REMOVE_TEST_HOST} added.`);
+
+    await page.click("#toggle-remove-site");
+    await page.waitForSelector("#remove-site-flow", { timeout: 15000 });
+    const removalState = await page.evaluate(() => ({
+      removePanelVisible: !document.getElementById("remove-site-flow")?.hidden,
+      authVisible: !document.getElementById("remove-stage-auth")?.hidden,
+      searchVisible: !document.getElementById("remove-stage-search")?.hidden
+    }));
+    ensure(
+      removalState.removePanelVisible &&
+        removalState.authVisible &&
+        !removalState.searchVisible,
+      "Remove flow did not switch into authenticated confirmation mode.",
+      removalState
+    );
+
+    const removeTotpCode = await generateTotpCode(pendingState.pendingSecret);
+    await page.click("#remove-otp-inputs .popup-otp__digit[data-otp-index='0']");
+    await page.keyboard.type(removeTotpCode);
+    await page.click("#unlock-remove-site");
+    await page.waitForFunction(
+      () =>
+        !document.getElementById("remove-stage-search")?.hidden &&
+        document.getElementById("remove-stage-auth")?.hidden,
+      { timeout: 15000 }
+    );
+
+    await replaceInputValue(page, "#remove-host-input", REMOVE_TEST_HOST);
+    await page.click("#confirm-remove-host");
+    await waitForText(page, "#blocked-sites-status", `${REMOVE_TEST_HOST} removed.`);
+
+    const remainingHosts = (
+      await getStorage(page, "sync", {
+        hardBlock: { hosts: [] }
+      })
+    ).hardBlock.hosts;
+    ensure(
+      remainingHosts.length === 1 && remainingHosts[0] === TEST_BLOCKED_HOST,
+      "Authenticated remove flow did not remove the expected host.",
+      { remainingHosts }
     );
   } finally {
     await page.close();
@@ -824,7 +869,7 @@ async function checkDailyBreakWorkflow(browser, extensionId) {
     await waitForText(
       popupPage,
       "#daily-break-status",
-      "Break started. Manual blocked sites are open for 1 hour."
+      "Break started. Manual blocked sites are open for 2 hours."
     );
 
     const breakState = await popupPage.evaluate(async () => {

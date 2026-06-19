@@ -17,36 +17,87 @@
         <div class="popup-section__head">
           <p class="popup-label">Blocked sites</p>
           <button class="popup-ghost" id="use-current-site" type="button">
-            + Current site
+            Add current site
           </button>
         </div>
 
         <p class="popup-copy">
-          One host per line. Blocked sites stop on the quote screen and can
-          only unlock for up to three hours with an authenticator code. Adult
-          sites are always blocked.
+          Blocked sites stop on the quote screen and can only unlock for up to three hours with an authenticator code. Adult sites are always blocked.
         </p>
-
-        <textarea
-          class="popup-textarea"
-          id="blocked-hosts-text"
-          rows="6"
-          spellcheck="false"
-          autocomplete="off"
-          placeholder="x.com&#10;instagram.com&#10;tiktok.com"
-        ></textarea>
 
         <p class="popup-hint">
           Current tab: <span id="current-host">No active web page</span>
         </p>
 
-        <button class="popup-button" type="submit">Update</button>
+        <div class="popup-input-row">
+          <input
+            class="popup-input"
+            id="blocked-host-input"
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="Add a specific site"
+            aria-label="Add a specific blocked site"
+          />
+          <button class="popup-button popup-button--compact" type="submit">
+            Add
+          </button>
+        </div>
+
+        <button class="popup-ghost popup-ghost--block" id="toggle-remove-site" type="button">
+          Remove site
+        </button>
+
+        <div class="popup-remove-guard" id="remove-site-flow" hidden>
+          <p class="popup-remove-guard__title">Remove blocked site</p>
+          <p class="popup-copy">
+            Authenticate first, then search for the site you want to remove.
+          </p>
+          <div class="popup-auth-stage" id="remove-stage-auth">
+            <div class="popup-otp" id="remove-otp-inputs" data-otp-group="remove-host">
+              <input class="popup-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="0" aria-label="Digit 1" />
+              <input class="popup-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="1" aria-label="Digit 2" />
+              <input class="popup-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="2" aria-label="Digit 3" />
+              <input class="popup-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="3" aria-label="Digit 4" />
+              <input class="popup-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="4" aria-label="Digit 5" />
+              <input class="popup-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="5" aria-label="Digit 6" />
+            </div>
+            <div class="popup-inline-actions">
+              <button class="popup-button" id="unlock-remove-site" type="button">
+                Continue
+              </button>
+              <button class="popup-ghost" id="cancel-remove-site" type="button">
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <div class="popup-auth-stage" id="remove-stage-search" hidden>
+            <div class="popup-input-row">
+              <input
+                class="popup-input"
+                id="remove-host-input"
+                type="text"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="Type a site to remove"
+                aria-label="Type a blocked site to remove"
+              />
+              <button class="popup-button popup-button--compact" id="confirm-remove-host" type="button">
+                Remove
+              </button>
+            </div>
+            <button class="popup-ghost popup-ghost--block" id="close-remove-site" type="button">
+              Close
+            </button>
+          </div>
+        </div>
 
         <div class="popup-row">
           <div class="popup-row__copy">
             <p class="popup-row__title">Daily break</p>
             <p class="popup-copy">
-              Opens non-adult blocked sites for 1 hour, once every 24 hours.
+              Opens non-adult blocked sites for 2 hours, once every 24 hours.
             </p>
           </div>
           <button class="popup-ghost" id="take-daily-break" type="button">

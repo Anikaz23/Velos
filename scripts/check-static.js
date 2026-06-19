@@ -85,8 +85,13 @@ function checkConstants() {
   );
   assert.match(
     contentSource,
-    /hosts:\s*\["amazon\.com",\s*"www\.amazon\.com",\s*"smile\.amazon\.com",\s*"m\.amazon\.com"\]/,
-    "Amazon site rules should include the supported host variants"
+    /hosts:\s*\["amazon\.com",\s*"www\.amazon\.com",\s*"smile\.amazon\.com",\s*"m\.amazon\.com",\s*"amazon\.ca",\s*"www\.amazon\.ca"\]/,
+    "Amazon site rules should include the .com and .ca host variants"
+  );
+  assert.match(
+    contentSource,
+    /actionUrl:\s*"\/s"/,
+    "Amazon search overlay should use a relative action so searches stay on the current Amazon domain"
   );
   assert.match(
     contentSource,
@@ -210,7 +215,7 @@ function checkPopupHelpers() {
     });
 }
 
-function checkContentHelpers() {
+async function checkContentHelpers() {
   const content = createContentContext();
 
   assert.equal(content.getYouTubePageType("/results"), "results");
@@ -243,6 +248,39 @@ function checkContentHelpers() {
     content.findMatchingHost(["reddit.com", "old.reddit.com"], "old.reddit.com"),
     "old.reddit.com"
   );
+  assert.equal(
+    content.findMatchingHost(["amazon.com", "amazon.ca"], "www.amazon.ca"),
+    "amazon.ca"
+  );
+  assert.equal(
+    content.findMatchingHost(["amazon.com", "amazon.ca"], "m.amazon.ca"),
+    "amazon.ca"
+  );
+
+  content.fetch = async () => ({
+    ok: true,
+    json: async () => ({ data: { over18: true } })
+  });
+  assert.equal(
+    await content.lookupRedditCommunityOver18("flaggedcommunity"),
+    true,
+    "over18 communities reported by Reddit should be detected"
+  );
+  content.fetch = async () => ({
+    ok: true,
+    json: async () => ({ data: { over18: false } })
+  });
+  assert.equal(await content.lookupRedditCommunityOver18("safecommunity"), false);
+  content.fetch = async () => {
+    throw new Error("network unavailable");
+  };
+  assert.equal(
+    await content.lookupRedditCommunityOver18("unreachablecommunity"),
+    false,
+    "lookup failures should fail open instead of blocking"
+  );
+  assert.equal(content.matchesRedditAdultCommunityName("gonewildaudio"), true);
+  assert.equal(content.matchesRedditAdultCommunityName("productivity"), false);
   assert.equal(content.shouldRefreshSiteOnMutation("youtube"), true);
   assert.equal(content.shouldRefreshSiteOnMutation("reddit"), true);
   assert.equal(content.shouldRefreshSiteOnMutation("amazon"), true);

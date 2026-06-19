@@ -71,7 +71,7 @@ const SITE_RULES = [
   {
     key: "amazon",
     name: "Amazon",
-    hosts: ["amazon.com", "www.amazon.com", "smile.amazon.com", "m.amazon.com"],
+    hosts: ["amazon.com", "www.amazon.com", "smile.amazon.com", "m.amazon.com", "amazon.ca", "www.amazon.ca"],
     apply(pageType) {
       document.documentElement.dataset.focusMode = `amazon-${pageType}`;
       injectSiteStyle("focus-amazon-style", amazonCss());
@@ -91,7 +91,7 @@ const SITE_RULES = [
             </div>
           `,
           placeholder: "Search Amazon",
-          actionUrl: "https://www.amazon.com/s",
+          actionUrl: "/s",
           queryFieldName: "k",
           theme: "amazon",
           submitLabel: "Search"
@@ -167,6 +167,12 @@ const REDDIT_ADULT_COMMUNITY_KEYWORDS = Object.freeze([
   "onlyfans",
   "rule34"
 ]);
+
+const REDDIT_NSFW_CACHE_KEY = "redditNsfwCommunityCache";
+const REDDIT_NSFW_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const REDDIT_NSFW_CACHE_MAX_ENTRIES = 500;
+const redditOver18Lookups = new Map();
+const confirmedNsfwRedditCommunities = new Set();
 
 const REDDIT_NSFW_BADGE_LABELS = Object.freeze(["18+", "mature", "nsfl", "nsfw"]);
 
@@ -1927,12 +1933,25 @@ function hideNode(node) {
 
 function hideRedditNsfwContent(pageType) {
   let hiddenAnything = false;
+  let communityBlocked = false;
 
-  if ((pageType === "subreddit" || pageType === "thread") && shouldHideCurrentRedditCommunity()) {
-    const main = document.querySelector("main");
-    if (main instanceof HTMLElement) {
-      hideNode(main);
-      hiddenAnything = true;
+  if (pageType === "subreddit" || pageType === "thread") {
+    const subredditName = getCurrentRedditSubredditName();
+    if (
+      subredditName &&
+      !matchesRedditAdultCommunityName(subredditName) &&
+      !confirmedNsfwRedditCommunities.has(subredditName)
+    ) {
+      queueRedditCommunityOver18Check(subredditName);
+    }
+
+    if (shouldHideCurrentRedditCommunity()) {
+      const main = document.querySelector("main");
+      if (main instanceof HTMLElement) {
+        hideNode(main);
+        hiddenAnything = true;
+        communityBlocked = true;
+      }
     }
   }
 
@@ -1972,11 +1991,95 @@ function hideRedditNsfwContent(pageType) {
   }
 
   if (hiddenAnything) {
-    mountSurfaceNote("Velos hid Reddit NSFW content.");
+    mountSurfaceNote(
+      communityBlocked
+        ? "Velos blocked this NSFW community."
+        : "Velos hid Reddit NSFW content."
+    );
     return;
   }
 
   removeSurfaceNote();
+}
+
+function queueRedditCommunityOver18Check(name) {
+  if (redditOver18Lookups.has(name)) {
+    return;
+  }
+
+  redditOver18Lookups.set(
+    name,
+    lookupRedditCommunityOver18(name)
+      .then((over18) => {
+        if (over18) {
+          confirmedNsfwRedditCommunities.add(name);
+          scheduleEnforce();
+        }
+      })
+      .catch(() => {})
+  );
+}
+
+async function lookupRedditCommunityOver18(name) {
+  const cached = await readRedditNsfwCommunityCache(name);
+  if (cached !== null) {
+    return cached;
+  }
+
+  let over18 = false;
+  try {
+    const response = await fetch(
+      `https://www.reddit.com/r/${encodeURIComponent(name)}/about.json?raw_json=1`,
+      { credentials: "omit", cache: "no-store" }
+    );
+    if (!response.ok) {
+      return false;
+    }
+    const payload = await response.json();
+    over18 = Boolean(payload?.data?.over18 ?? payload?.data?.over_18);
+  } catch {
+    return false;
+  }
+
+  await writeRedditNsfwCommunityCache(name, over18);
+  return over18;
+}
+
+async function readRedditNsfwCommunityCache(name) {
+  try {
+    const { [REDDIT_NSFW_CACHE_KEY]: cache = {} } = await extensionApi.storage.local.get({
+      [REDDIT_NSFW_CACHE_KEY]: {}
+    });
+    const entry = cache?.[name];
+    if (!entry || typeof entry.checkedAt !== "number") {
+      return null;
+    }
+    if (Date.now() - entry.checkedAt > REDDIT_NSFW_CACHE_TTL_MS) {
+      return null;
+    }
+    return Boolean(entry.over18);
+  } catch {
+    return null;
+  }
+}
+
+async function writeRedditNsfwCommunityCache(name, over18) {
+  try {
+    const { [REDDIT_NSFW_CACHE_KEY]: cache = {} } = await extensionApi.storage.local.get({
+      [REDDIT_NSFW_CACHE_KEY]: {}
+    });
+    cache[name] = { over18, checkedAt: Date.now() };
+    const names = Object.keys(cache);
+    if (names.length > REDDIT_NSFW_CACHE_MAX_ENTRIES) {
+      names.sort((a, b) => cache[a].checkedAt - cache[b].checkedAt);
+      for (const stale of names.slice(0, names.length - REDDIT_NSFW_CACHE_MAX_ENTRIES)) {
+        delete cache[stale];
+      }
+    }
+    await extensionApi.storage.local.set({ [REDDIT_NSFW_CACHE_KEY]: cache });
+  } catch {
+    return;
+  }
 }
 
 function getRedditContentContainer(node) {
@@ -1993,7 +2096,11 @@ function getRedditContentContainer(node) {
 
 function shouldHideCurrentRedditCommunity() {
   const subredditName = getCurrentRedditSubredditName();
-  if (subredditName && matchesRedditAdultCommunityName(subredditName)) {
+  if (
+    subredditName &&
+    (matchesRedditAdultCommunityName(subredditName) ||
+      confirmedNsfwRedditCommunities.has(subredditName))
+  ) {
     return true;
   }
 
@@ -2024,7 +2131,10 @@ function isRedditAdultCommunityLink(link) {
       return false;
     }
 
-    return Boolean(matchesRedditAdultCommunityName(decodeURIComponent(match[1]).toLowerCase()));
+    const name = decodeURIComponent(match[1]).toLowerCase();
+    return Boolean(
+      matchesRedditAdultCommunityName(name) || confirmedNsfwRedditCommunities.has(name)
+    );
   } catch {
     return false;
   }

@@ -38,10 +38,22 @@ async function main() {
     const initial = await page.evaluate(() => ({
       brand: document.querySelector(".popup-brandbar__name")?.textContent?.trim() || "",
       blockedSitesControls: [
-        "#blocked-hosts-text",
+        "#blocked-host-input",
         "#use-current-site",
+        "#toggle-remove-site",
         "#take-daily-break",
         "#blocked-sites-form button[type='submit']"
+      ].every((selector) => Boolean(document.querySelector(selector))),
+      removalControls: [
+        "#remove-site-flow",
+        "#remove-stage-auth",
+        "#remove-stage-search",
+        "#remove-otp-inputs",
+        "#unlock-remove-site",
+        "#remove-host-input",
+        "#confirm-remove-host",
+        "#cancel-remove-site",
+        "#close-remove-site"
       ].every((selector) => Boolean(document.querySelector(selector))),
       authControls: [
         "#toggle-authenticator-setup",
@@ -113,6 +125,7 @@ async function main() {
     const failures = [];
     if (initial.brand !== "Velos") failures.push("brand label missing");
     if (!initial.blockedSitesControls) failures.push("blocked-sites controls missing");
+    if (!initial.removalControls) failures.push("remove-guard controls missing");
     if (!initial.authControls) failures.push("auth controls missing");
     if (!initial.unlockLogPresent) failures.push("unlock log markup missing");
     if (!initial.unlockLogEmptyVisible) failures.push("empty log state not shown initially");

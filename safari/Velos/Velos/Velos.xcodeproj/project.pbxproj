@@ -1,0 +1,985 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		76D9AA752FE2340B00F3A60C /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76D9AA742FE2340B00F3A60C /* AppDelegate.swift */; };
+		76D9AA772FE2340B00F3A60C /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76D9AA762FE2340B00F3A60C /* SceneDelegate.swift */; };
+		76D9AA7A2FE2340B00F3A60C /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AA782FE2340B00F3A60C /* LaunchScreen.storyboard */; };
+		76D9AA7D2FE2340B00F3A60C /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AA7B2FE2340B00F3A60C /* Main.storyboard */; };
+		76D9AA862FE2340B00F3A60C /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76D9AA852FE2340B00F3A60C /* AppDelegate.swift */; };
+		76D9AA892FE2340B00F3A60C /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AA872FE2340B00F3A60C /* Main.storyboard */; };
+		76D9AA902FE2340B00F3A60C /* Velos Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 76D9AA8F2FE2340B00F3A60C /* Velos Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		76D9AA9A2FE2340B00F3A60C /* Velos Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 76D9AA992FE2340B00F3A60C /* Velos Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		76D9AA9F2FE2340B00F3A60C /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AA642FE2340A00F3A60C /* Main.html */; };
+		76D9AAA02FE2340B00F3A60C /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AA642FE2340A00F3A60C /* Main.html */; };
+		76D9AAA12FE2340B00F3A60C /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AA662FE2340A00F3A60C /* Icon.png */; };
+		76D9AAA22FE2340B00F3A60C /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AA662FE2340A00F3A60C /* Icon.png */; };
+		76D9AAA32FE2340B00F3A60C /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AA672FE2340A00F3A60C /* Style.css */; };
+		76D9AAA42FE2340B00F3A60C /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AA672FE2340A00F3A60C /* Style.css */; };
+		76D9AAA52FE2340B00F3A60C /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AA682FE2340A00F3A60C /* Script.js */; };
+		76D9AAA62FE2340B00F3A60C /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AA682FE2340A00F3A60C /* Script.js */; };
+		76D9AAA72FE2340B00F3A60C /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76D9AA692FE2340A00F3A60C /* ViewController.swift */; };
+		76D9AAA82FE2340B00F3A60C /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76D9AA692FE2340A00F3A60C /* ViewController.swift */; };
+		76D9AAA92FE2340B00F3A60C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AA6A2FE2340B00F3A60C /* Assets.xcassets */; };
+		76D9AAAA2FE2340B00F3A60C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AA6A2FE2340B00F3A60C /* Assets.xcassets */; };
+		76D9AAAB2FE2340B00F3A60C /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76D9AA6C2FE2340B00F3A60C /* SafariWebExtensionHandler.swift */; };
+		76D9AAAC2FE2340B00F3A60C /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76D9AA6C2FE2340B00F3A60C /* SafariWebExtensionHandler.swift */; };
+		76D9AAC52FE2340C00F3A60C /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AABE2FE2340C00F3A60C /* popup.html */; };
+		76D9AAC82FE2340C00F3A60C /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AAC12FE2340C00F3A60C /* icons */; };
+		76D9AACA2FE2340C00F3A60C /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AAC32FE2340C00F3A60C /* manifest.json */; };
+		76D9AACB2FE2340C00F3A60C /* src in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AAC42FE2340C00F3A60C /* src */; };
+		76D9AACC2FE2340C00F3A60C /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AABE2FE2340C00F3A60C /* popup.html */; };
+		76D9AACF2FE2340C00F3A60C /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AAC12FE2340C00F3A60C /* icons */; };
+		76D9AAD12FE2340C00F3A60C /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AAC32FE2340C00F3A60C /* manifest.json */; };
+		76D9AAD22FE2340C00F3A60C /* src in Resources */ = {isa = PBXBuildFile; fileRef = 76D9AAC42FE2340C00F3A60C /* src */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		76D9AA912FE2340B00F3A60C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 76D9AA5E2FE2340A00F3A60C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 76D9AA8E2FE2340B00F3A60C;
+			remoteInfo = "Velos Extension (iOS)";
+		};
+		76D9AA9B2FE2340B00F3A60C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 76D9AA5E2FE2340A00F3A60C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 76D9AA982FE2340B00F3A60C;
+			remoteInfo = "Velos Extension (macOS)";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		76D9AAB22FE2340B00F3A60C /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				76D9AA902FE2340B00F3A60C /* Velos Extension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		76D9AAB92FE2340B00F3A60C /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				76D9AA9A2FE2340B00F3A60C /* Velos Extension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		76D9AA652FE2340A00F3A60C /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = Base.lproj/Main.html; sourceTree = "<group>"; };
+		76D9AA662FE2340A00F3A60C /* Icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icon.png; sourceTree = "<group>"; };
+		76D9AA672FE2340A00F3A60C /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
+		76D9AA682FE2340A00F3A60C /* Script.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Script.js; sourceTree = "<group>"; };
+		76D9AA692FE2340A00F3A60C /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+		76D9AA6A2FE2340B00F3A60C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		76D9AA6C2FE2340B00F3A60C /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+		76D9AA712FE2340B00F3A60C /* Velos.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Velos.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		76D9AA742FE2340B00F3A60C /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		76D9AA762FE2340B00F3A60C /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		76D9AA792FE2340B00F3A60C /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		76D9AA7C2FE2340B00F3A60C /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		76D9AA7E2FE2340B00F3A60C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		76D9AA832FE2340B00F3A60C /* Velos.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Velos.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		76D9AA852FE2340B00F3A60C /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		76D9AA882FE2340B00F3A60C /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		76D9AA8A2FE2340B00F3A60C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		76D9AA8F2FE2340B00F3A60C /* Velos Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Velos Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		76D9AA942FE2340B00F3A60C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		76D9AA992FE2340B00F3A60C /* Velos Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Velos Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		76D9AA9E2FE2340B00F3A60C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		76D9AABE2FE2340C00F3A60C /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = popup.html; path = ../../../../popup.html; sourceTree = "<group>"; };
+		76D9AAC12FE2340C00F3A60C /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icons; path = ../../../../icons; sourceTree = "<group>"; };
+		76D9AAC32FE2340C00F3A60C /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = ../../../../manifest.json; sourceTree = "<group>"; };
+		76D9AAC42FE2340C00F3A60C /* src */ = {isa = PBXFileReference; lastKnownFileType = folder; name = src; path = ../../../../src; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		76D9AA6E2FE2340B00F3A60C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		76D9AA802FE2340B00F3A60C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		76D9AA8C2FE2340B00F3A60C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		76D9AA962FE2340B00F3A60C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		76D9AA5D2FE2340A00F3A60C = {
+			isa = PBXGroup;
+			children = (
+				76D9AA622FE2340A00F3A60C /* Shared (App) */,
+				76D9AA6B2FE2340B00F3A60C /* Shared (Extension) */,
+				76D9AA732FE2340B00F3A60C /* iOS (App) */,
+				76D9AA842FE2340B00F3A60C /* macOS (App) */,
+				76D9AA932FE2340B00F3A60C /* iOS (Extension) */,
+				76D9AA9D2FE2340B00F3A60C /* macOS (Extension) */,
+				76D9AA722FE2340B00F3A60C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		76D9AA622FE2340A00F3A60C /* Shared (App) */ = {
+			isa = PBXGroup;
+			children = (
+				76D9AA692FE2340A00F3A60C /* ViewController.swift */,
+				76D9AA6A2FE2340B00F3A60C /* Assets.xcassets */,
+				76D9AA632FE2340A00F3A60C /* Resources */,
+			);
+			path = "Shared (App)";
+			sourceTree = "<group>";
+		};
+		76D9AA632FE2340A00F3A60C /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				76D9AA642FE2340A00F3A60C /* Main.html */,
+				76D9AA662FE2340A00F3A60C /* Icon.png */,
+				76D9AA672FE2340A00F3A60C /* Style.css */,
+				76D9AA682FE2340A00F3A60C /* Script.js */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		76D9AA6B2FE2340B00F3A60C /* Shared (Extension) */ = {
+			isa = PBXGroup;
+			children = (
+				76D9AABD2FE2340C00F3A60C /* Resources */,
+				76D9AA6C2FE2340B00F3A60C /* SafariWebExtensionHandler.swift */,
+			);
+			path = "Shared (Extension)";
+			sourceTree = "<group>";
+		};
+		76D9AA722FE2340B00F3A60C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				76D9AA712FE2340B00F3A60C /* Velos.app */,
+				76D9AA832FE2340B00F3A60C /* Velos.app */,
+				76D9AA8F2FE2340B00F3A60C /* Velos Extension.appex */,
+				76D9AA992FE2340B00F3A60C /* Velos Extension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		76D9AA732FE2340B00F3A60C /* iOS (App) */ = {
+			isa = PBXGroup;
+			children = (
+				76D9AA742FE2340B00F3A60C /* AppDelegate.swift */,
+				76D9AA762FE2340B00F3A60C /* SceneDelegate.swift */,
+				76D9AA782FE2340B00F3A60C /* LaunchScreen.storyboard */,
+				76D9AA7B2FE2340B00F3A60C /* Main.storyboard */,
+				76D9AA7E2FE2340B00F3A60C /* Info.plist */,
+			);
+			path = "iOS (App)";
+			sourceTree = "<group>";
+		};
+		76D9AA842FE2340B00F3A60C /* macOS (App) */ = {
+			isa = PBXGroup;
+			children = (
+				76D9AA852FE2340B00F3A60C /* AppDelegate.swift */,
+				76D9AA872FE2340B00F3A60C /* Main.storyboard */,
+				76D9AA8A2FE2340B00F3A60C /* Info.plist */,
+			);
+			path = "macOS (App)";
+			sourceTree = "<group>";
+		};
+		76D9AA932FE2340B00F3A60C /* iOS (Extension) */ = {
+			isa = PBXGroup;
+			children = (
+				76D9AA942FE2340B00F3A60C /* Info.plist */,
+			);
+			path = "iOS (Extension)";
+			sourceTree = "<group>";
+		};
+		76D9AA9D2FE2340B00F3A60C /* macOS (Extension) */ = {
+			isa = PBXGroup;
+			children = (
+				76D9AA9E2FE2340B00F3A60C /* Info.plist */,
+			);
+			path = "macOS (Extension)";
+			sourceTree = "<group>";
+		};
+		76D9AABD2FE2340C00F3A60C /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				76D9AABE2FE2340C00F3A60C /* popup.html */,
+				76D9AAC12FE2340C00F3A60C /* icons */,
+				76D9AAC32FE2340C00F3A60C /* manifest.json */,
+				76D9AAC42FE2340C00F3A60C /* src */,
+			);
+			name = Resources;
+			path = "Shared (Extension)";
+			sourceTree = SOURCE_ROOT;
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		76D9AA702FE2340B00F3A60C /* Velos (iOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 76D9AAB32FE2340B00F3A60C /* Build configuration list for PBXNativeTarget "Velos (iOS)" */;
+			buildPhases = (
+				76D9AA6D2FE2340B00F3A60C /* Sources */,
+				76D9AA6E2FE2340B00F3A60C /* Frameworks */,
+				76D9AA6F2FE2340B00F3A60C /* Resources */,
+				76D9AAB22FE2340B00F3A60C /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				76D9AA922FE2340B00F3A60C /* PBXTargetDependency */,
+			);
+			name = "Velos (iOS)";
+			packageProductDependencies = (
+			);
+			productName = "Velos (iOS)";
+			productReference = 76D9AA712FE2340B00F3A60C /* Velos.app */;
+			productType = "com.apple.product-type.application";
+		};
+		76D9AA822FE2340B00F3A60C /* Velos (macOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 76D9AABA2FE2340B00F3A60C /* Build configuration list for PBXNativeTarget "Velos (macOS)" */;
+			buildPhases = (
+				76D9AA7F2FE2340B00F3A60C /* Sources */,
+				76D9AA802FE2340B00F3A60C /* Frameworks */,
+				76D9AA812FE2340B00F3A60C /* Resources */,
+				76D9AAB92FE2340B00F3A60C /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				76D9AA9C2FE2340B00F3A60C /* PBXTargetDependency */,
+			);
+			name = "Velos (macOS)";
+			packageProductDependencies = (
+			);
+			productName = "Velos (macOS)";
+			productReference = 76D9AA832FE2340B00F3A60C /* Velos.app */;
+			productType = "com.apple.product-type.application";
+		};
+		76D9AA8E2FE2340B00F3A60C /* Velos Extension (iOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 76D9AAAF2FE2340B00F3A60C /* Build configuration list for PBXNativeTarget "Velos Extension (iOS)" */;
+			buildPhases = (
+				76D9AA8B2FE2340B00F3A60C /* Sources */,
+				76D9AA8C2FE2340B00F3A60C /* Frameworks */,
+				76D9AA8D2FE2340B00F3A60C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Velos Extension (iOS)";
+			packageProductDependencies = (
+			);
+			productName = "Velos Extension (iOS)";
+			productReference = 76D9AA8F2FE2340B00F3A60C /* Velos Extension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		76D9AA982FE2340B00F3A60C /* Velos Extension (macOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 76D9AAB62FE2340B00F3A60C /* Build configuration list for PBXNativeTarget "Velos Extension (macOS)" */;
+			buildPhases = (
+				76D9AA952FE2340B00F3A60C /* Sources */,
+				76D9AA962FE2340B00F3A60C /* Frameworks */,
+				76D9AA972FE2340B00F3A60C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Velos Extension (macOS)";
+			packageProductDependencies = (
+			);
+			productName = "Velos Extension (macOS)";
+			productReference = 76D9AA992FE2340B00F3A60C /* Velos Extension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		76D9AA5E2FE2340A00F3A60C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2650;
+				LastUpgradeCheck = 2650;
+				TargetAttributes = {
+					76D9AA702FE2340B00F3A60C = {
+						CreatedOnToolsVersion = 26.5;
+					};
+					76D9AA822FE2340B00F3A60C = {
+						CreatedOnToolsVersion = 26.5;
+					};
+					76D9AA8E2FE2340B00F3A60C = {
+						CreatedOnToolsVersion = 26.5;
+					};
+					76D9AA982FE2340B00F3A60C = {
+						CreatedOnToolsVersion = 26.5;
+					};
+				};
+			};
+			buildConfigurationList = 76D9AA612FE2340A00F3A60C /* Build configuration list for PBXProject "Velos" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 76D9AA5D2FE2340A00F3A60C;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 76D9AA722FE2340B00F3A60C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				76D9AA702FE2340B00F3A60C /* Velos (iOS) */,
+				76D9AA822FE2340B00F3A60C /* Velos (macOS) */,
+				76D9AA8E2FE2340B00F3A60C /* Velos Extension (iOS) */,
+				76D9AA982FE2340B00F3A60C /* Velos Extension (macOS) */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		76D9AA6F2FE2340B00F3A60C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				76D9AAA12FE2340B00F3A60C /* Icon.png in Resources */,
+				76D9AA7A2FE2340B00F3A60C /* LaunchScreen.storyboard in Resources */,
+				76D9AA9F2FE2340B00F3A60C /* Main.html in Resources */,
+				76D9AAA52FE2340B00F3A60C /* Script.js in Resources */,
+				76D9AAA92FE2340B00F3A60C /* Assets.xcassets in Resources */,
+				76D9AA7D2FE2340B00F3A60C /* Main.storyboard in Resources */,
+				76D9AAA32FE2340B00F3A60C /* Style.css in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		76D9AA812FE2340B00F3A60C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				76D9AAA22FE2340B00F3A60C /* Icon.png in Resources */,
+				76D9AAA42FE2340B00F3A60C /* Style.css in Resources */,
+				76D9AA892FE2340B00F3A60C /* Main.storyboard in Resources */,
+				76D9AAA62FE2340B00F3A60C /* Script.js in Resources */,
+				76D9AAAA2FE2340B00F3A60C /* Assets.xcassets in Resources */,
+				76D9AAA02FE2340B00F3A60C /* Main.html in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		76D9AA8D2FE2340B00F3A60C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				76D9AACF2FE2340C00F3A60C /* icons in Resources */,
+				76D9AACC2FE2340C00F3A60C /* popup.html in Resources */,
+				76D9AAD12FE2340C00F3A60C /* manifest.json in Resources */,
+				76D9AAD22FE2340C00F3A60C /* src in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		76D9AA972FE2340B00F3A60C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				76D9AAC82FE2340C00F3A60C /* icons in Resources */,
+				76D9AAC52FE2340C00F3A60C /* popup.html in Resources */,
+				76D9AACA2FE2340C00F3A60C /* manifest.json in Resources */,
+				76D9AACB2FE2340C00F3A60C /* src in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		76D9AA6D2FE2340B00F3A60C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				76D9AAA72FE2340B00F3A60C /* ViewController.swift in Sources */,
+				76D9AA752FE2340B00F3A60C /* AppDelegate.swift in Sources */,
+				76D9AA772FE2340B00F3A60C /* SceneDelegate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		76D9AA7F2FE2340B00F3A60C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				76D9AAA82FE2340B00F3A60C /* ViewController.swift in Sources */,
+				76D9AA862FE2340B00F3A60C /* AppDelegate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		76D9AA8B2FE2340B00F3A60C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				76D9AAAB2FE2340B00F3A60C /* SafariWebExtensionHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		76D9AA952FE2340B00F3A60C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				76D9AAAC2FE2340B00F3A60C /* SafariWebExtensionHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		76D9AA922FE2340B00F3A60C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 76D9AA8E2FE2340B00F3A60C /* Velos Extension (iOS) */;
+			targetProxy = 76D9AA912FE2340B00F3A60C /* PBXContainerItemProxy */;
+		};
+		76D9AA9C2FE2340B00F3A60C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 76D9AA982FE2340B00F3A60C /* Velos Extension (macOS) */;
+			targetProxy = 76D9AA9B2FE2340B00F3A60C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		76D9AA642FE2340A00F3A60C /* Main.html */ = {
+			isa = PBXVariantGroup;
+			children = (
+				76D9AA652FE2340A00F3A60C /* Base */,
+			);
+			name = Main.html;
+			sourceTree = "<group>";
+		};
+		76D9AA782FE2340B00F3A60C /* LaunchScreen.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				76D9AA792FE2340B00F3A60C /* Base */,
+			);
+			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		76D9AA7B2FE2340B00F3A60C /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				76D9AA7C2FE2340B00F3A60C /* Base */,
+			);
+			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+		76D9AA872FE2340B00F3A60C /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				76D9AA882FE2340B00F3A60C /* Base */,
+			);
+			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		76D9AAAD2FE2340B00F3A60C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		76D9AAAE2FE2340B00F3A60C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		76D9AAB02FE2340B00F3A60C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Velos Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.anikaitkadamb.velos.Extension;
+				PRODUCT_NAME = "Velos Extension";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		76D9AAB12FE2340B00F3A60C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Velos Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.anikaitkadamb.velos.Extension;
+				PRODUCT_NAME = "Velos Extension";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		76D9AAB42FE2340B00F3A60C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5XCZS3D2Q5;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Velos;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = velos;
+				PRODUCT_NAME = Velos;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		76D9AAB52FE2340B00F3A60C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5XCZS3D2Q5;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Velos;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = velos;
+				PRODUCT_NAME = Velos;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		76D9AAB72FE2340B00F3A60C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Velos Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.anikaitkadamb.velos.Extension;
+				PRODUCT_NAME = "Velos Extension";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		76D9AAB82FE2340B00F3A60C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Velos Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.anikaitkadamb.velos.Extension;
+				PRODUCT_NAME = "Velos Extension";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		76D9AABB2FE2340B00F3A60C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5XCZS3D2Q5;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Velos;
+				INFOPLIST_KEY_NSMainStoryboardFile = Main;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.anikaitkadamb.velos;
+				PRODUCT_NAME = Velos;
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		76D9AABC2FE2340B00F3A60C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5XCZS3D2Q5;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Velos;
+				INFOPLIST_KEY_NSMainStoryboardFile = Main;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.anikaitkadamb.velos;
+				PRODUCT_NAME = Velos;
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		76D9AA612FE2340A00F3A60C /* Build configuration list for PBXProject "Velos" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				76D9AAAD2FE2340B00F3A60C /* Debug */,
+				76D9AAAE2FE2340B00F3A60C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		76D9AAAF2FE2340B00F3A60C /* Build configuration list for PBXNativeTarget "Velos Extension (iOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				76D9AAB02FE2340B00F3A60C /* Debug */,
+				76D9AAB12FE2340B00F3A60C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		76D9AAB32FE2340B00F3A60C /* Build configuration list for PBXNativeTarget "Velos (iOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				76D9AAB42FE2340B00F3A60C /* Debug */,
+				76D9AAB52FE2340B00F3A60C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		76D9AAB62FE2340B00F3A60C /* Build configuration list for PBXNativeTarget "Velos Extension (macOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				76D9AAB72FE2340B00F3A60C /* Debug */,
+				76D9AAB82FE2340B00F3A60C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		76D9AABA2FE2340B00F3A60C /* Build configuration list for PBXNativeTarget "Velos (macOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				76D9AABB2FE2340B00F3A60C /* Debug */,
+				76D9AABC2FE2340B00F3A60C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 76D9AA5E2FE2340A00F3A60C /* Project object */;
+}

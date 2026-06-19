@@ -1,6 +1,6 @@
 const MAX_BYPASS_MINUTES = 180;
 const DAILY_BREAK_KEY = "dailyBreak";
-const DAILY_BREAK_DURATION_MS = 60 * 60 * 1000;
+const DAILY_BREAK_DURATION_MS = 2 * 60 * 60 * 1000;
 const DAILY_BREAK_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const AUTH_PENDING_SECRET_KEY = "hardBlockPendingTotpSecret";
 const TOTP_LABEL = "Velos";
@@ -47,10 +47,19 @@ const authStatusNode = document.getElementById("auth-status");
 const currentHostNode = document.getElementById("current-host");
 const useCurrentSiteButton = document.getElementById("use-current-site");
 const takeDailyBreakButton = document.getElementById("take-daily-break");
+const toggleRemoveSiteButton = document.getElementById("toggle-remove-site");
 const configureAuthenticatorButton = document.getElementById("toggle-authenticator-setup");
 const startAuthCheckButton = document.getElementById("start-auth-check");
 const verifyAuthenticatorButton = document.getElementById("verify-authenticator");
-const blockedHostsTextarea = document.getElementById("blocked-hosts-text");
+const blockedHostInput = document.getElementById("blocked-host-input");
+const removeSiteFlowNode = document.getElementById("remove-site-flow");
+const removeStageAuth = document.getElementById("remove-stage-auth");
+const removeStageSearch = document.getElementById("remove-stage-search");
+const unlockRemoveSiteButton = document.getElementById("unlock-remove-site");
+const confirmRemoveHostButton = document.getElementById("confirm-remove-host");
+const cancelRemoveSiteButton = document.getElementById("cancel-remove-site");
+const closeRemoveSiteButton = document.getElementById("close-remove-site");
+const removeHostInput = document.getElementById("remove-host-input");
 const authQrShellNode = document.getElementById("totp-qr-shell");
 const authQrDisplayNode = document.getElementById("totp-qr-display");
 const authStageIdle = document.getElementById("auth-stage-idle");
@@ -59,11 +68,15 @@ const authStageVerify = document.getElementById("auth-stage-verify");
 const authOtpInputs = Array.from(
   document.querySelectorAll("#auth-otp-inputs .popup-otp__digit")
 );
+const removeOtpInputs = Array.from(
+  document.querySelectorAll("#remove-otp-inputs .popup-otp__digit")
+);
 const bypassLogListNode = document.getElementById("bypass-log-list");
 const bypassLogEmptyNode = document.getElementById("bypass-log-empty");
 
 let currentHost = "";
 let currentSettings = null;
+let removeFlowStage = "closed";
 let authState = {
   pendingSecret: "",
   persistedSecret: "",
@@ -82,13 +95,19 @@ async function init() {
   showDailyBreakStatus("");
   showAuthStatus("");
 
-  blockedSitesForm?.addEventListener("submit", onSaveBlockedSites);
+  blockedSitesForm?.addEventListener("submit", onAddSpecificSite);
   useCurrentSiteButton?.addEventListener("click", onUseCurrentSite);
   takeDailyBreakButton?.addEventListener("click", onTakeDailyBreak);
+  toggleRemoveSiteButton?.addEventListener("click", onOpenRemoveSiteFlow);
   configureAuthenticatorButton?.addEventListener("click", onConfigureAuthenticator);
   startAuthCheckButton?.addEventListener("click", onStartAuthCheck);
   verifyAuthenticatorButton?.addEventListener("click", onVerifyAuthenticator);
+  unlockRemoveSiteButton?.addEventListener("click", onUnlockRemoveSiteFlow);
+  confirmRemoveHostButton?.addEventListener("click", onConfirmRemoveHost);
+  cancelRemoveSiteButton?.addEventListener("click", closeRemoveSiteFlow);
+  closeRemoveSiteButton?.addEventListener("click", closeRemoveSiteFlow);
   installOtpGroupHandlers(authOtpInputs);
+  installOtpGroupHandlers(removeOtpInputs);
   await renderDailyBreakState();
   await renderBypassLog();
   extensionApi.storage.onChanged.addListener(() => {
@@ -166,43 +185,15 @@ function formatLogTimestamp(isoString) {
   return `${Math.floor(deltaMs / 86400000)}d ago`;
 }
 
-async function onSaveBlockedSites(event) {
+async function onAddSpecificSite(event) {
   event.preventDefault();
+  const host = normalizeHost(blockedHostInput?.value || "");
+  if (!host) {
+    showBlockedSitesStatus("Enter a valid host.");
+    return;
+  }
 
-  const current = await loadSettings();
-  const previousHosts = Array.isArray(current?.hardBlock?.hosts)
-    ? current.hardBlock.hosts.map((host) => normalizeHost(host)).filter(Boolean)
-    : [];
-  const hosts = parseBlockedHosts(blockedHostsTextarea.value);
-  const settings = {
-    searchOnlyRules: {
-      youtube: { enabled: true },
-      reddit: { enabled: true },
-      amazon: { enabled: true }
-    },
-    hardBlock: {
-      enabled: true,
-      bypassMinutes: MAX_BYPASS_MINUTES,
-      requireTotp: true,
-      hosts
-    },
-    bypassLog: current.bypassLog || []
-  };
-
-  await extensionApi.storage.sync.set(settings);
-  await clearBypassesForHosts([...previousHosts, ...hosts]);
-  currentSettings = {
-    ...currentSettings,
-    ...settings,
-    hardBlock: {
-      ...settings.hardBlock,
-      totpSecret: current.hardBlock.totpSecret || "",
-      pendingTotpSecret: current.hardBlock.pendingTotpSecret || ""
-    }
-  };
-  blockedHostsTextarea.value = hosts.join("\n");
-  showBlockedSitesStatus("Blocked sites updated.");
-  await renderDailyBreakState();
+  await addBlockedHost(host);
 }
 
 async function onUseCurrentSite() {
@@ -211,12 +202,7 @@ async function onUseCurrentSite() {
     return;
   }
 
-  const nextHosts = Array.from(
-    new Set([...parseBlockedHosts(blockedHostsTextarea.value), currentHost])
-  ).sort();
-  blockedHostsTextarea.value = nextHosts.join("\n");
-  showBlockedSitesStatus(`Added ${currentHost}.`);
-  await renderDailyBreakState();
+  await addBlockedHost(currentHost);
 }
 
 async function onTakeDailyBreak() {
@@ -247,7 +233,7 @@ async function onTakeDailyBreak() {
       cooldownUntil: now + DAILY_BREAK_DURATION_MS + DAILY_BREAK_COOLDOWN_MS
     }
   });
-  showDailyBreakStatus("Break started. Manual blocked sites are open for 1 hour.");
+  showDailyBreakStatus("Break started. Manual blocked sites are open for 2 hours.");
   await renderDailyBreakState();
 }
 
@@ -338,7 +324,6 @@ async function onVerifyAuthenticator() {
 
 function hydrateState(settings) {
   currentSettings = settings;
-  blockedHostsTextarea.value = (settings.hardBlock.hosts || []).join("\n");
   currentHostNode.textContent = currentHost || "No active web page";
   authState = {
     pendingSecret: settings.hardBlock.pendingTotpSecret || "",
@@ -351,6 +336,7 @@ function hydrateState(settings) {
           ? "secret"
           : "idle"
   };
+  renderRemoveSiteFlow();
   renderAuthState();
 }
 
@@ -371,6 +357,16 @@ function renderAuthState() {
   startAuthCheckButton.textContent = "Verify";
   startAuthCheckButton.classList.remove("popup-button--success");
   startAuthCheckButton.disabled = false;
+}
+
+function renderRemoveSiteFlow() {
+  if (!removeSiteFlowNode || !removeStageAuth || !removeStageSearch) {
+    return;
+  }
+
+  removeSiteFlowNode.hidden = removeFlowStage === "closed";
+  removeStageAuth.hidden = removeFlowStage !== "auth";
+  removeStageSearch.hidden = removeFlowStage !== "search";
 }
 
 async function renderDailyBreakState() {
@@ -625,12 +621,169 @@ async function clearBypassesForHosts(hosts) {
 function parseBlockedHosts(value) {
   return Array.from(
     new Set(
-      value
+      String(value || "")
         .split(/[\n,]/)
         .map((entry) => normalizeHost(entry))
         .filter(Boolean)
     )
   ).sort();
+}
+
+async function addBlockedHost(host) {
+  const normalizedHost = normalizeHost(host);
+  if (!normalizedHost) {
+    showBlockedSitesStatus("Enter a valid host.");
+    return;
+  }
+
+  const current = await loadSettings();
+  const currentHosts = Array.isArray(current?.hardBlock?.hosts)
+    ? current.hardBlock.hosts.map((entry) => normalizeHost(entry)).filter(Boolean)
+    : [];
+
+  if (currentHosts.includes(normalizedHost)) {
+    if (blockedHostInput) {
+      blockedHostInput.value = "";
+    }
+    showBlockedSitesStatus(`${normalizedHost} is already blocked.`);
+    return;
+  }
+
+  const nextHosts = Array.from(new Set([...currentHosts, normalizedHost])).sort();
+  closeRemoveSiteFlow();
+  clearOtpGroup(removeOtpInputs);
+  await persistBlockedHosts(nextHosts, `${normalizedHost} added.`);
+}
+
+async function persistBlockedHosts(hosts, successMessage) {
+  const current = await loadSettings();
+  const previousHosts = Array.isArray(current?.hardBlock?.hosts)
+    ? current.hardBlock.hosts.map((host) => normalizeHost(host)).filter(Boolean)
+    : [];
+  const nextHosts = Array.from(
+    new Set((Array.isArray(hosts) ? hosts : []).map((host) => normalizeHost(host)).filter(Boolean))
+  ).sort();
+
+  const settings = {
+    searchOnlyRules: {
+      youtube: { enabled: true },
+      reddit: { enabled: true },
+      amazon: { enabled: true }
+    },
+    hardBlock: {
+      enabled: true,
+      bypassMinutes: MAX_BYPASS_MINUTES,
+      requireTotp: true,
+      hosts: nextHosts
+    },
+    bypassLog: current.bypassLog || []
+  };
+
+  await extensionApi.storage.sync.set(settings);
+  await clearBypassesForHosts([...previousHosts, ...nextHosts]);
+  currentSettings = {
+    ...currentSettings,
+    ...settings,
+    hardBlock: {
+      ...settings.hardBlock,
+      totpSecret: current.hardBlock.totpSecret || "",
+      pendingTotpSecret: current.hardBlock.pendingTotpSecret || ""
+    }
+  };
+
+  if (blockedHostInput) {
+    blockedHostInput.value = "";
+  }
+
+  renderRemoveSiteFlow();
+  showBlockedSitesStatus(successMessage);
+  await renderDailyBreakState();
+}
+
+function onOpenRemoveSiteFlow() {
+  if (!authState.configured || !normalizeTotpSecret(authState.persistedSecret)) {
+    showBlockedSitesStatus("Configure authentication before removing blocked sites.");
+    return;
+  }
+
+  const manualHosts = Array.isArray(currentSettings?.hardBlock?.hosts)
+    ? currentSettings.hardBlock.hosts.map((host) => normalizeHost(host)).filter(Boolean)
+    : [];
+  if (manualHosts.length === 0) {
+    showBlockedSitesStatus("Add blocked sites first.");
+    return;
+  }
+
+  removeFlowStage = "auth";
+  clearOtpGroup(removeOtpInputs);
+  if (removeHostInput) {
+    removeHostInput.value = "";
+  }
+  renderRemoveSiteFlow();
+  showBlockedSitesStatus("");
+  removeOtpInputs[0]?.focus();
+}
+
+async function onUnlockRemoveSiteFlow() {
+  const secret = normalizeTotpSecret(authState.persistedSecret);
+  if (!secret) {
+    showBlockedSitesStatus("Configure authentication before removing blocked sites.");
+    return;
+  }
+
+  const enteredCode = readOtpGroup(removeOtpInputs);
+  if (enteredCode.length !== 6) {
+    showBlockedSitesStatus("Enter 6 digits to continue.");
+    return;
+  }
+
+  const verified = await verifyTotpCode(secret, enteredCode);
+  if (!verified) {
+    clearOtpGroup(removeOtpInputs);
+    renderRemoveSiteFlow();
+    removeOtpInputs[0]?.focus();
+    showBlockedSitesStatus("Code didn't match.");
+    return;
+  }
+
+  removeFlowStage = "search";
+  clearOtpGroup(removeOtpInputs);
+  renderRemoveSiteFlow();
+  showBlockedSitesStatus("");
+  removeHostInput?.focus();
+}
+
+async function onConfirmRemoveHost() {
+  const targetHost = normalizeHost(removeHostInput?.value || "");
+
+  if (!targetHost) {
+    showBlockedSitesStatus("Enter a valid host to remove.");
+    return;
+  }
+
+  const current = await loadSettings();
+  const currentHosts = Array.isArray(current?.hardBlock?.hosts)
+    ? current.hardBlock.hosts.map((host) => normalizeHost(host)).filter(Boolean)
+    : [];
+
+  if (!currentHosts.includes(targetHost)) {
+    showBlockedSitesStatus("That site isn't currently blocked.");
+    return;
+  }
+
+  const nextHosts = currentHosts.filter((host) => host !== targetHost);
+
+  closeRemoveSiteFlow();
+  await persistBlockedHosts(nextHosts, `${targetHost} removed.`);
+}
+
+function closeRemoveSiteFlow() {
+  removeFlowStage = "closed";
+  clearOtpGroup(removeOtpInputs);
+  if (removeHostInput) {
+    removeHostInput.value = "";
+  }
+  renderRemoveSiteFlow();
 }
 
 function normalizeHost(value) {
