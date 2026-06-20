@@ -1,5 +1,7 @@
 const MAX_BYPASS_MINUTES = 180;
 const DAILY_BREAK_KEY = "dailyBreak";
+const YOUTUBE_FOCUS_SESSION_KEY = "youtubeFocusSession";
+const YOUTUBE_FOCUS_IDLE_MS = 20 * 60 * 1000;
 const extensionApi = globalThis.browser ?? globalThis.chrome;
 
 const DEFAULT_SETTINGS = {
@@ -155,6 +157,63 @@ let pageBridgeInstalled = false;
 let hardBlockExpiryTimer = 0;
 let dailyBreakExpiryTimer = 0;
 
+const YOUTUBE_FOCUS_TUTORIAL_TERMS = Object.freeze([
+  "course",
+  "debug",
+  "debugging",
+  "docs",
+  "documentation",
+  "explained",
+  "guide",
+  "lesson",
+  "lecture",
+  "learn",
+  "programming",
+  "project",
+  "tutorial",
+  "walkthrough"
+]);
+
+const YOUTUBE_FOCUS_DRIFT_TERMS = Object.freeze([
+  "drama",
+  "highlights",
+  "interview",
+  "meme",
+  "music",
+  "news",
+  "podcast",
+  "prank",
+  "ranking",
+  "reaction",
+  "shorts",
+  "trailer",
+  "vlog"
+]);
+
+const YOUTUBE_FOCUS_STOP_WORDS = Object.freeze([
+  "about",
+  "after",
+  "again",
+  "and",
+  "are",
+  "basics",
+  "beginner",
+  "best",
+  "build",
+  "for",
+  "from",
+  "how",
+  "into",
+  "learn",
+  "learning",
+  "the",
+  "this",
+  "to",
+  "using",
+  "with",
+  "your"
+]);
+
 const FALLBACK_HARD_BLOCK_QUOTE = Object.freeze({
   text: "Dreams do not work unless you do.",
   author: "John C. Maxwell"
@@ -248,8 +307,18 @@ async function enforceCurrentState() {
   const hardBlocked =
     hardBlockMatch.type === "adult" ||
     (hardBlockMatch.type === "manual" && !dailyBreakActive);
+  const youtubeFocusRequired =
+    hardBlockMatch.type === "manual" &&
+    !dailyBreakActive &&
+    isYouTubeHost(window.location.hostname);
+  const youtubeFocusSession = youtubeFocusRequired
+    ? await loadYouTubeFocusSession()
+    : null;
   const activeBypass =
-    hardBlocked && hardBlockMatch.type === "manual" && hardBlockMatch.key
+    hardBlocked &&
+    !youtubeFocusRequired &&
+    hardBlockMatch.type === "manual" &&
+    hardBlockMatch.key
       ? await getActiveBypass(hardBlockMatch.key)
       : null;
   const bypassActive = Boolean(activeBypass);
@@ -271,6 +340,9 @@ async function enforceCurrentState() {
     bypassActive ? "bypass-on" : "bypass-off",
     dailyBreakActive ? "break-on" : "break-off",
     hardBlockMatch.type,
+    youtubeFocusRequired ? "yt-focus-on" : "yt-focus-off",
+    youtubeFocusSession?.goal || "no-yt-goal",
+    youtubeFocusSession?.expiresAt || 0,
     authConfigured ? "auth-on" : "auth-off",
     `max-${settings.hardBlock.bypassMinutes}`,
     site?.key || "no-site",
@@ -281,6 +353,10 @@ async function enforceCurrentState() {
   document.documentElement.classList.add("focus-mode-active");
 
   if (stateKey === lastStateKey) {
+    if (youtubeFocusRequired) {
+      await applyYouTubeFocusUnlock(settings.hardBlock, youtubeFocusSession);
+      return;
+    }
     if (!hardBlocked && siteModeEnabled) {
       site?.refresh?.(pageType);
     }
@@ -289,11 +365,21 @@ async function enforceCurrentState() {
 
   lastStateKey = stateKey;
 
+  if (youtubeFocusRequired) {
+    clearHardBlockExpiryTimer();
+    clearDailyBreakExpiryTimer();
+    removeSearchOverlay();
+    removeHardBlockOverlay();
+    await applyYouTubeFocusUnlock(settings.hardBlock, youtubeFocusSession);
+    return;
+  }
+
   if (hardBlocked && !activeBypass) {
     clearHardBlockExpiryTimer();
     clearDailyBreakExpiryTimer();
     removeSearchOverlay();
     removeSurfaceNote();
+    removeYouTubeFocusOverlay();
     const quote = await requestHardBlockQuote();
     applyHardBlockOverlay(settings.hardBlock, quote, {
       blockType: hardBlockMatch.type
@@ -314,6 +400,7 @@ async function enforceCurrentState() {
   }
 
   removeHardBlockOverlay();
+  removeYouTubeFocusOverlay();
 
   if (!site || !isSearchOnlyEnabled(site, settings)) {
     clearSiteMode();
@@ -1059,6 +1146,214 @@ function applyHardBlockOverlay(
 function removeHardBlockOverlay() {
   document.documentElement.classList.remove("focus-hard-blocked");
   document.getElementById("focus-hard-block-overlay")?.remove();
+}
+
+async function applyYouTubeFocusUnlock(hardBlock, session) {
+  document.documentElement.classList.add("focus-hard-blocked");
+
+  const authConfigured = Boolean(hardBlock.totpSecret);
+  const validSession = isYouTubeFocusSessionActive(session);
+  if (validSession && window.location.pathname === "/watch") {
+    const videoId = getYouTubeVideoId(window.location.href);
+    const cachedDecision = getCachedYouTubeFocusDecision(session, videoId);
+    const decision = cachedDecision || classifyYouTubeFocusVideo(session.goal);
+
+    if (!decision.ready) {
+      renderYouTubeFocusOverlay({
+        mode: "loading",
+        goal: session.goal,
+        message: "Reading video details before opening it."
+      });
+      window.setTimeout(scheduleEnforce, 700);
+      return;
+    }
+
+    await cacheYouTubeFocusDecision(session, videoId, decision);
+    if (decision.allowed) {
+      await touchYouTubeFocusSession(session);
+      removeYouTubeFocusOverlay();
+      document.documentElement.classList.remove("focus-hard-blocked");
+      activeSiteKey = "youtube";
+      SITE_RULES.find((site) => site.key === "youtube")?.apply("watch");
+      SITE_RULES.find((site) => site.key === "youtube")?.refresh?.("watch");
+      return;
+    }
+
+    renderYouTubeFocusOverlay({
+      mode: "blocked",
+      goal: session.goal,
+      message: decision.reason
+    });
+    return;
+  }
+
+  if (validSession) {
+    await touchYouTubeFocusSession(session);
+    if (window.location.pathname === "/results") {
+      removeYouTubeFocusOverlay();
+      document.documentElement.classList.remove("focus-hard-blocked");
+      activeSiteKey = "youtube";
+      SITE_RULES.find((site) => site.key === "youtube")?.apply("results");
+      SITE_RULES.find((site) => site.key === "youtube")?.refresh?.("results");
+      return;
+    }
+
+    renderYouTubeFocusOverlay({
+      mode: "search",
+      goal: session.goal,
+      message: "Search for a video that directly matches this focus goal."
+    });
+    return;
+  }
+
+  renderYouTubeFocusOverlay({
+    mode: authConfigured ? "start" : "notice",
+    goal: "",
+    message: authConfigured
+      ? "Start a focused YouTube session."
+      : "Open Velos and finish authentication setup before starting YouTube focus mode."
+  });
+}
+
+function renderYouTubeFocusOverlay({ mode, goal = "", message = "" }) {
+  let overlay = document.getElementById("focus-youtube-focus-overlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "focus-youtube-focus-overlay";
+    overlay.className = "focus-youtube-focus-overlay";
+    overlay.innerHTML = `
+      <div class="focus-youtube-focus-panel">
+        <div class="focus-youtube-focus-brand">
+          <div class="focus-search-overlay__brand-mark focus-search-overlay__brand-mark--youtube">
+            <span class="focus-search-overlay__play"></span>
+          </div>
+          <span class="focus-search-overlay__brand-label">YouTube Focus</span>
+        </div>
+        <p class="focus-youtube-focus-copy"></p>
+        <form class="focus-youtube-focus-form" data-mode="start" novalidate>
+          <div class="focus-hard-block-field">
+            <label class="focus-hard-block-label" for="focus-youtube-focus-goal">Work goal</label>
+            <input id="focus-youtube-focus-goal" class="focus-hard-block-input" name="goal" type="text" autocomplete="off" spellcheck="false" placeholder="Rust async tutorial" />
+          </div>
+          <div class="focus-hard-block-field focus-hard-block-totp-row">
+            <label class="focus-hard-block-label" for="focus-youtube-focus-totp-0">Code</label>
+            <div class="focus-otp" data-otp-group="youtube-focus">
+              <input id="focus-youtube-focus-totp-0" class="focus-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="0" aria-label="Digit 1" />
+              <input class="focus-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="1" aria-label="Digit 2" />
+              <input class="focus-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="2" aria-label="Digit 3" />
+              <input class="focus-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="3" aria-label="Digit 4" />
+              <input class="focus-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="4" aria-label="Digit 5" />
+              <input class="focus-otp__digit" type="text" inputmode="numeric" maxlength="1" data-otp-index="5" aria-label="Digit 6" />
+            </div>
+            <input id="focus-youtube-focus-totp" name="totp" type="hidden" />
+          </div>
+          <button class="focus-hard-block-button" type="submit">Start focus session</button>
+          <p class="focus-hard-block-error" hidden></p>
+        </form>
+        <form class="focus-youtube-focus-search" data-mode="search" novalidate>
+          <div class="focus-search-overlay__field">
+            <input class="focus-search-overlay__input" name="query" type="search" autocomplete="off" spellcheck="false" />
+            <button class="focus-search-overlay__submit" type="submit">Search</button>
+          </div>
+        </form>
+        <div class="focus-youtube-focus-actions">
+          <button class="focus-youtube-focus-secondary" type="button" data-action="back">Back</button>
+          <button class="focus-youtube-focus-secondary" type="button" data-action="search">Search goal</button>
+        </div>
+      </div>
+    `;
+    getOverlayMountPoint().appendChild(overlay);
+    overlay.querySelector(".focus-youtube-focus-form")?.addEventListener("submit", onYouTubeFocusStartSubmit);
+    overlay.querySelector(".focus-youtube-focus-search")?.addEventListener("submit", onYouTubeFocusSearchSubmit);
+    overlay.querySelector("[data-action='back']")?.addEventListener("click", () => {
+      history.back();
+    });
+    overlay.querySelector("[data-action='search']")?.addEventListener("click", () => {
+      submitYouTubeFocusSearch(overlay);
+    });
+  }
+
+  overlay.dataset.mode = mode;
+  const copy = overlay.querySelector(".focus-youtube-focus-copy");
+  if (copy instanceof HTMLElement) {
+    copy.textContent = message;
+  }
+
+  const goalInput = overlay.querySelector("#focus-youtube-focus-goal");
+  if (goalInput instanceof HTMLInputElement && !goalInput.value) {
+    goalInput.value = goal;
+  }
+
+  const searchInput = overlay.querySelector(".focus-youtube-focus-search .focus-search-overlay__input");
+  if (searchInput instanceof HTMLInputElement) {
+    searchInput.value = goal;
+    searchInput.placeholder = goal || "Search focused YouTube";
+  }
+
+  const hiddenTotpInput = overlay.querySelector("#focus-youtube-focus-totp");
+  if (hiddenTotpInput instanceof HTMLInputElement) {
+    hiddenTotpInput.value = "";
+  }
+  clearOtpGroup(
+    overlay.querySelectorAll(".focus-otp[data-otp-group='youtube-focus'] .focus-otp__digit")
+  );
+
+  if (mode === "start") {
+    window.setTimeout(() => goalInput?.focus(), 60);
+  }
+}
+
+function removeYouTubeFocusOverlay() {
+  document.getElementById("focus-youtube-focus-overlay")?.remove();
+}
+
+async function onYouTubeFocusStartSubmit(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const overlay = document.getElementById("focus-youtube-focus-overlay");
+  const error = overlay?.querySelector(".focus-hard-block-error");
+  clearHardBlockError(error);
+  const settings = await loadSettings();
+  const formData = new FormData(form);
+  const goal = normalizeYouTubeFocusGoal(formData.get("goal"));
+  const totp = String(formData.get("totp") || "").trim();
+
+  if (tokenizeFocusText(goal).length === 0) {
+    showHardBlockError(error, "Enter a specific work goal.");
+    return;
+  }
+
+  const totpValid = await verifyUnlockCode(settings.hardBlock.totpSecret, totp);
+  if (!totpValid) {
+    showHardBlockError(error, "That code did not match.");
+    return;
+  }
+
+  await saveYouTubeFocusSession(createYouTubeFocusSession(goal));
+  void enforceCurrentState();
+}
+
+function onYouTubeFocusSearchSubmit(event) {
+  event.preventDefault();
+  submitYouTubeFocusSearch(event.currentTarget.closest("#focus-youtube-focus-overlay"));
+}
+
+function submitYouTubeFocusSearch(overlay) {
+  const input = overlay?.querySelector(".focus-youtube-focus-search .focus-search-overlay__input");
+  const query = input instanceof HTMLInputElement ? input.value.trim() : "";
+  if (!query) {
+    return;
+  }
+  void navigateToYouTubeFocusSearch(query);
+}
+
+async function navigateToYouTubeFocusSearch(query) {
+  const targetUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+  const currentUrl = window.location.href;
+  const navigated = await requestTabNavigation(targetUrl);
+  if (!navigated && window.location.href === currentUrl) {
+    window.location.assign(targetUrl);
+  }
 }
 
 async function onHardBlockSubmit(event) {
@@ -2287,6 +2582,296 @@ async function appendBypassLog(entry) {
   const { bypassLog = [] } = await extensionApi.storage.sync.get({ bypassLog: [] });
   const nextLog = [entry, ...bypassLog].slice(0, 20);
   await extensionApi.storage.sync.set({ bypassLog: nextLog });
+}
+
+function isYouTubeHost(hostname) {
+  const normalized = normalizeHostForMatch(hostname);
+  return (
+    normalized === "youtube.com" ||
+    normalized === "m.youtube.com" ||
+    normalized.endsWith(".youtube.com")
+  );
+}
+
+async function loadYouTubeFocusSession() {
+  const { [YOUTUBE_FOCUS_SESSION_KEY]: session = null } = await extensionApi.storage.local.get({
+    [YOUTUBE_FOCUS_SESSION_KEY]: null
+  });
+  if (!isYouTubeFocusSessionActive(session)) {
+    if (session) {
+      await extensionApi.storage.local.remove(YOUTUBE_FOCUS_SESSION_KEY);
+    }
+    return null;
+  }
+  return session;
+}
+
+function isYouTubeFocusSessionActive(session) {
+  return Boolean(
+    session &&
+      typeof session.goal === "string" &&
+      session.goal.trim() &&
+      typeof session.expiresAt === "number" &&
+      session.expiresAt > Date.now()
+  );
+}
+
+function createYouTubeFocusSession(goal) {
+  const now = Date.now();
+  return {
+    goal,
+    verifiedAt: now,
+    lastActiveAt: now,
+    expiresAt: now + YOUTUBE_FOCUS_IDLE_MS,
+    allowedVideoIds: {},
+    blockedVideoIds: {}
+  };
+}
+
+async function saveYouTubeFocusSession(session) {
+  await extensionApi.storage.local.set({ [YOUTUBE_FOCUS_SESSION_KEY]: session });
+}
+
+async function touchYouTubeFocusSession(session) {
+  const now = Date.now();
+  if (typeof session.lastActiveAt === "number" && now - session.lastActiveAt < 30 * 1000) {
+    return;
+  }
+
+  await saveYouTubeFocusSession({
+    ...session,
+    lastActiveAt: now,
+    expiresAt: now + YOUTUBE_FOCUS_IDLE_MS
+  });
+}
+
+function getCachedYouTubeFocusDecision(session, videoId) {
+  if (!videoId) {
+    return null;
+  }
+  if (session.allowedVideoIds?.[videoId]) {
+    return { allowed: true, ready: true, reason: "This video already matched the focus goal." };
+  }
+  const blockedReason = session.blockedVideoIds?.[videoId];
+  if (blockedReason) {
+    return { allowed: false, ready: true, reason: blockedReason };
+  }
+  return null;
+}
+
+async function cacheYouTubeFocusDecision(session, videoId, decision) {
+  if (!videoId || !decision.ready) {
+    return;
+  }
+  const nextSession = {
+    ...session,
+    allowedVideoIds: { ...(session.allowedVideoIds || {}) },
+    blockedVideoIds: { ...(session.blockedVideoIds || {}) }
+  };
+  if (decision.allowed) {
+    nextSession.allowedVideoIds[videoId] = true;
+    delete nextSession.blockedVideoIds[videoId];
+  } else {
+    nextSession.blockedVideoIds[videoId] = decision.reason;
+    delete nextSession.allowedVideoIds[videoId];
+  }
+  await saveYouTubeFocusSession(nextSession);
+}
+
+function getYouTubeVideoId(href) {
+  try {
+    const url = new URL(href);
+    return url.searchParams.get("v") || "";
+  } catch {
+    return "";
+  }
+}
+
+function classifyYouTubeFocusVideo(goal) {
+  const metadata = getCurrentYouTubeVideoMetadata();
+  if (!metadata.ready) {
+    return {
+      allowed: false,
+      ready: false,
+      reason: "Waiting for YouTube video details."
+    };
+  }
+
+  return classifyYouTubeFocusMetadata(goal, metadata);
+}
+
+function classifyYouTubeFocusMetadata(goal, metadata) {
+  const goalTokens = tokenizeFocusText(goal);
+  const haystack = [
+    metadata.title,
+    metadata.channel,
+    metadata.description,
+    metadata.playlist
+  ].join(" ");
+  const haystackTokens = new Set(tokenizeFocusText(haystack, { keepCommonLearningWords: true }));
+  const overlap = goalTokens.filter((token) => haystackTokens.has(token));
+  const overlapRatio = goalTokens.length ? overlap.length / goalTokens.length : 0;
+  const lowerText = haystack.toLowerCase();
+  const tutorialSignals = YOUTUBE_FOCUS_TUTORIAL_TERMS.filter((term) =>
+    lowerText.includes(term)
+  );
+  const driftSignals = YOUTUBE_FOCUS_DRIFT_TERMS.filter((term) =>
+    lowerText.includes(term)
+  );
+  const looksLikeShort =
+    window.location.pathname.startsWith("/shorts") ||
+    (metadata.durationSeconds > 0 && metadata.durationSeconds <= 90);
+  const strongGoalMatch =
+    overlap.length >= Math.min(2, goalTokens.length) || overlapRatio >= 0.55;
+  const enoughGoalMatch = overlap.length >= 1 && overlapRatio >= 0.34;
+
+  if (!goalTokens.length) {
+    return {
+      allowed: false,
+      ready: true,
+      reason: "The focus goal is too broad."
+    };
+  }
+
+  if (looksLikeShort) {
+    return {
+      allowed: false,
+      ready: true,
+      reason: "Short-form YouTube does not match focus mode."
+    };
+  }
+
+  if (driftSignals.length > 0 && !strongGoalMatch) {
+    return {
+      allowed: false,
+      ready: true,
+      reason: `Looks like ${driftSignals[0]} content rather than the current focus goal.`
+    };
+  }
+
+  if (strongGoalMatch) {
+    return {
+      allowed: true,
+      ready: true,
+      reason: "Video matches the current focus goal."
+    };
+  }
+
+  if (enoughGoalMatch && tutorialSignals.length > 0) {
+    return {
+      allowed: true,
+      ready: true,
+      reason: "Video appears educational and matches the focus goal."
+    };
+  }
+
+  return {
+    allowed: false,
+    ready: true,
+    reason:
+      tutorialSignals.length > 0
+        ? "This looks educational, but it does not match the current focus goal closely enough."
+        : "Title and channel do not match the current focus goal."
+  };
+}
+
+function getCurrentYouTubeVideoMetadata() {
+  const title =
+    getTextFromFirstSelector([
+      "ytd-watch-metadata h1 yt-formatted-string",
+      "h1.ytd-watch-metadata",
+      "h1.title",
+      "meta[name='title']"
+    ]) || cleanYouTubeDocumentTitle(document.title);
+  const channel = getTextFromFirstSelector([
+    "ytd-watch-metadata ytd-channel-name yt-formatted-string",
+    "#owner ytd-channel-name yt-formatted-string",
+    "ytd-video-owner-renderer ytd-channel-name yt-formatted-string"
+  ]);
+  const description = getTextFromFirstSelector([
+    "ytd-watch-metadata #description-inline-expander",
+    "#description yt-formatted-string",
+    "meta[name='description']"
+  ]);
+  const playlist = getTextFromFirstSelector([
+    "ytd-playlist-panel-renderer #title",
+    "ytd-playlist-panel-renderer yt-formatted-string"
+  ]);
+  const durationSeconds = readYouTubeDurationSeconds();
+
+  return {
+    ready: Boolean(title && cleanYouTubeDocumentTitle(title) !== "YouTube"),
+    title,
+    channel,
+    description,
+    playlist,
+    durationSeconds
+  };
+}
+
+function getTextFromFirstSelector(selectors) {
+  for (const selector of selectors) {
+    const node = document.querySelector(selector);
+    if (!node) {
+      continue;
+    }
+    const content =
+      String(node.tagName || "").toLowerCase() === "meta"
+        ? node.getAttribute("content")
+        : node.textContent;
+    const text = String(content || "").trim();
+    if (text) {
+      return text;
+    }
+  }
+  return "";
+}
+
+function cleanYouTubeDocumentTitle(title) {
+  return String(title || "")
+    .replace(/\s+-\s+YouTube$/i, "")
+    .trim();
+}
+
+function readYouTubeDurationSeconds() {
+  const text = getTextFromFirstSelector([
+    ".ytp-time-duration",
+    "span.ytd-thumbnail-overlay-time-status-renderer"
+  ]);
+  const parts = text
+    .trim()
+    .split(":")
+    .map((part) => Number(part));
+  if (!parts.length || parts.some((part) => Number.isNaN(part))) {
+    return 0;
+  }
+  return parts.reduce((total, part) => total * 60 + part, 0);
+}
+
+function normalizeYouTubeFocusGoal(value) {
+  return String(value || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
+}
+
+function tokenizeFocusText(value, options = {}) {
+  const keepCommonLearningWords = Boolean(options.keepCommonLearningWords);
+  const stopWords = new Set(
+    keepCommonLearningWords
+      ? YOUTUBE_FOCUS_STOP_WORDS.filter((word) => !YOUTUBE_FOCUS_TUTORIAL_TERMS.includes(word))
+      : YOUTUBE_FOCUS_STOP_WORDS
+  );
+  return Array.from(
+    new Set(
+      String(value || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9+#.]+/g, " ")
+        .split(/\s+/)
+        .map((token) => token.trim())
+        .filter((token) => token.length >= 2 && !stopWords.has(token))
+    )
+  );
 }
 
 function normalizeSearchOnlyRules(storedRules = {}) {

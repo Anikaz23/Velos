@@ -272,7 +272,7 @@ html[data-focus-mode="reddit-blocked-surface"] [role="listbox"] {
   display: none !important;
 }
 
-html.focus-hard-blocked body > *:not(#focus-hard-block-overlay),
+html.focus-hard-blocked body > *:not(#focus-hard-block-overlay):not(#focus-youtube-focus-overlay),
 html.focus-hard-blocked ytd-app,
 html.focus-hard-blocked shreddit-app {
   filter: blur(20px) grayscale(0.2) saturate(0.8);
@@ -280,7 +280,8 @@ html.focus-hard-blocked shreddit-app {
   user-select: none !important;
 }
 
-.focus-hard-block-overlay {
+.focus-hard-block-overlay,
+.focus-youtube-focus-overlay {
   position: fixed;
   inset: 0;
   z-index: 2147483646;
@@ -290,11 +291,96 @@ html.focus-hard-blocked shreddit-app {
   font-family: "Avenir Next", "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
 }
 
-.focus-hard-block-panel {
+.focus-hard-block-panel,
+.focus-youtube-focus-panel {
   width: min(760px, calc(100vw - 32px));
   margin: 0 auto;
   padding: 0;
   color: var(--focus-text);
+}
+
+.focus-youtube-focus-panel {
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  gap: 20px;
+  width: min(620px, calc(100vw - 32px));
+}
+
+.focus-youtube-focus-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.focus-youtube-focus-copy {
+  margin: 0;
+  color: var(--focus-muted);
+  font-size: 16px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.focus-youtube-focus-form,
+.focus-youtube-focus-search {
+  display: grid;
+  gap: 16px;
+}
+
+.focus-youtube-focus-overlay[data-mode="start"] .focus-youtube-focus-search,
+.focus-youtube-focus-overlay[data-mode="start"] .focus-youtube-focus-actions,
+.focus-youtube-focus-overlay[data-mode="search"] .focus-youtube-focus-form,
+.focus-youtube-focus-overlay[data-mode="search"] .focus-youtube-focus-actions,
+.focus-youtube-focus-overlay[data-mode="blocked"] .focus-youtube-focus-form,
+.focus-youtube-focus-overlay[data-mode="blocked"] .focus-youtube-focus-search,
+.focus-youtube-focus-overlay[data-mode="loading"] .focus-youtube-focus-form,
+.focus-youtube-focus-overlay[data-mode="loading"] .focus-youtube-focus-search,
+.focus-youtube-focus-overlay[data-mode="loading"] .focus-youtube-focus-actions,
+.focus-youtube-focus-overlay[data-mode="notice"] .focus-youtube-focus-form,
+.focus-youtube-focus-overlay[data-mode="notice"] .focus-youtube-focus-search,
+.focus-youtube-focus-overlay[data-mode="notice"] .focus-youtube-focus-actions {
+  display: none !important;
+}
+
+.focus-youtube-focus-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.focus-youtube-focus-secondary {
+  flex: 1 1 0;
+  min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--focus-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.focus-youtube-focus-search .focus-search-overlay__field {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.focus-youtube-focus-search .focus-search-overlay__input {
+  border: none;
+  background: transparent;
+  color: var(--focus-text);
+}
+
+.focus-youtube-focus-search .focus-search-overlay__submit {
+  padding: 0 24px;
+  background: #ffffff;
+  color: #000000;
 }
 
 .focus-hard-block-stage {

@@ -98,6 +98,16 @@ function checkConstants() {
     /focus-hard-block-form" novalidate/,
     "hard-block form must disable native validation so the JS handler can clamp minutes"
   );
+  assert.match(
+    contentSource,
+    /const YOUTUBE_FOCUS_SESSION_KEY = "youtubeFocusSession";/,
+    "YouTube focus unlock should persist a local focus session"
+  );
+  assert.match(
+    contentSource,
+    /const YOUTUBE_FOCUS_IDLE_MS = 20 \* 60 \* 1000;/,
+    "YouTube focus sessions should expire after 20 minutes idle"
+  );
 }
 
 function checkPopupMarkup() {
@@ -286,6 +296,46 @@ async function checkContentHelpers() {
   assert.equal(content.shouldRefreshSiteOnMutation("amazon"), true);
   assert.equal(content.shouldRefreshSiteOnMutation(""), false);
   assert.equal(content.clampMinutes(999, MAX_BYPASS_MINUTES), MAX_BYPASS_MINUTES);
+  assert.equal(content.isYouTubeHost("www.youtube.com"), true);
+  assert.equal(content.isYouTubeHost("example.com"), false);
+
+  content.window.location.pathname = "/watch";
+  assert.equal(
+    content.classifyYouTubeFocusMetadata("rust ownership", {
+      ready: true,
+      title: "Rust ownership and borrowing tutorial",
+      channel: "Programming Academy",
+      description: "A hands-on lesson about ownership in Rust",
+      playlist: "Rust course",
+      durationSeconds: 3600
+    }).allowed,
+    true,
+    "matching tutorial videos should pass YouTube focus classification"
+  );
+  assert.equal(
+    content.classifyYouTubeFocusMetadata("rust ownership", {
+      ready: true,
+      title: "AI news drama reaction",
+      channel: "Daily Tech Talk",
+      description: "Commentary and reactions",
+      playlist: "",
+      durationSeconds: 1800
+    }).allowed,
+    false,
+    "off-goal commentary should fail YouTube focus classification"
+  );
+  assert.equal(
+    content.classifyYouTubeFocusMetadata("rust ownership", {
+      ready: true,
+      title: "Rust ownership in 45 seconds",
+      channel: "Programming Clips",
+      description: "Quick short",
+      playlist: "",
+      durationSeconds: 45
+    }).allowed,
+    false,
+    "short-form videos should fail YouTube focus classification"
+  );
 }
 
 function checkBackgroundHelpers() {
