@@ -1472,12 +1472,26 @@ async function loadDailyBreakState() {
   const { [DAILY_BREAK_KEY]: stored = null } = await extensionApi.storage.local.get({
     [DAILY_BREAK_KEY]: null
   });
+  if (!stored || typeof stored !== "object") {
+    return {
+      active: false,
+      expiresAt: 0
+    };
+  }
+
+  if ((Number(stored.remainingMs) || 0) > 0) {
+    return {
+      active: false,
+      expiresAt: 0
+    };
+  }
+
   if (
-    !stored ||
     typeof stored.startsAt !== "number" ||
     typeof stored.expiresAt !== "number" ||
     typeof stored.cooldownUntil !== "number"
   ) {
+    await extensionApi.storage.local.remove(DAILY_BREAK_KEY);
     return {
       active: false,
       expiresAt: 0

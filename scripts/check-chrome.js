@@ -887,8 +887,8 @@ async function checkDailyBreakWorkflow(browser, extensionId) {
       };
     });
     ensure(
-      breakState.buttonDisabled &&
-        /left$/.test(breakState.buttonLabel) &&
+      !breakState.buttonDisabled &&
+        /^End break \(.+ left\)$/.test(breakState.buttonLabel) &&
         breakState.hasBreakRecord,
       "Daily break did not enter the active state.",
       breakState

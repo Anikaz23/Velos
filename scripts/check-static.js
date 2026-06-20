@@ -195,6 +195,27 @@ function checkPopupHelpers() {
         if ("dailyBreak" in defaults) {
           return {
             dailyBreak: {
+              startsAt: now - 25 * 60 * 1000,
+              expiresAt: 0,
+              cooldownUntil: 0,
+              pausedAt: now,
+              remainingMs: 95 * 60 * 1000
+            }
+          };
+        }
+        return defaults;
+      };
+
+      const pausedBreak = await popup.loadDailyBreakState();
+      assert.equal(pausedBreak.active, false);
+      assert.equal(pausedBreak.paused, true);
+      assert.equal(pausedBreak.available, true);
+      assert.equal(pausedBreak.remainingMs, 95 * 60 * 1000);
+
+      popup.browser.storage.local.get = async (defaults) => {
+        if ("dailyBreak" in defaults) {
+          return {
+            dailyBreak: {
               startsAt: now - 2 * 60 * 60 * 1000,
               expiresAt: now - 70 * 60 * 1000,
               cooldownUntil: now + 10 * 60 * 1000

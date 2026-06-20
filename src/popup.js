@@ -214,7 +214,7 @@ async function onTakeDailyBreak() {
   }
 
   if (state.active) {
-    showDailyBreakStatus(`Break active. ${formatDuration(state.activeRemainingMs)} left.`);
+    await pauseDailyBreak(state);
     return;
   }
 
@@ -226,14 +226,41 @@ async function onTakeDailyBreak() {
   }
 
   const now = Date.now();
+  const breakDurationMs = state.paused
+    ? Math.max(1, state.remainingMs)
+    : DAILY_BREAK_DURATION_MS;
   await extensionApi.storage.local.set({
     [DAILY_BREAK_KEY]: {
       startsAt: now,
-      expiresAt: now + DAILY_BREAK_DURATION_MS,
-      cooldownUntil: now + DAILY_BREAK_DURATION_MS + DAILY_BREAK_COOLDOWN_MS
+      expiresAt: now + breakDurationMs,
+      cooldownUntil: now + breakDurationMs + DAILY_BREAK_COOLDOWN_MS
     }
   });
-  showDailyBreakStatus("Break started. Manual blocked sites are open for 2 hours.");
+  showDailyBreakStatus(
+    state.paused
+      ? `Break resumed. ${formatDuration(breakDurationMs)} available.`
+      : "Break started. Manual blocked sites are open for 2 hours."
+  );
+  await renderDailyBreakState();
+}
+
+async function pauseDailyBreak(state) {
+  const remainingMs = Math.max(0, state.activeRemainingMs);
+  if (remainingMs <= 0) {
+    await renderDailyBreakState();
+    return;
+  }
+
+  await extensionApi.storage.local.set({
+    [DAILY_BREAK_KEY]: {
+      startsAt: state.startsAt || Date.now(),
+      expiresAt: 0,
+      cooldownUntil: 0,
+      pausedAt: Date.now(),
+      remainingMs
+    }
+  });
+  showDailyBreakStatus(`Break ended. ${formatDuration(remainingMs)} saved for later.`);
   await renderDailyBreakState();
 }
 
@@ -384,8 +411,14 @@ async function renderDailyBreakState() {
   }
 
   if (state.active) {
-    takeDailyBreakButton.disabled = true;
-    takeDailyBreakButton.textContent = `${formatDuration(state.activeRemainingMs)} left`;
+    takeDailyBreakButton.disabled = false;
+    takeDailyBreakButton.textContent = `End break (${formatDuration(state.activeRemainingMs)} left)`;
+    return;
+  }
+
+  if (state.paused) {
+    takeDailyBreakButton.disabled = false;
+    takeDailyBreakButton.textContent = `Resume break (${formatDuration(state.remainingMs)} left)`;
     return;
   }
 
@@ -547,26 +580,57 @@ async function loadDailyBreakState() {
   const { [DAILY_BREAK_KEY]: stored = null } = await extensionApi.storage.local.get({
     [DAILY_BREAK_KEY]: null
   });
-  if (
-    !stored ||
-    typeof stored.startsAt !== "number" ||
-    typeof stored.expiresAt !== "number" ||
-    typeof stored.cooldownUntil !== "number"
-  ) {
+  if (!stored || typeof stored !== "object") {
     return {
       active: false,
+      paused: false,
       available: true,
+      startsAt: 0,
       activeRemainingMs: 0,
+      remainingMs: 0,
       availableInMs: 0
     };
   }
 
   const now = Date.now();
+  const remainingMs = Number(stored.remainingMs) || 0;
+  if (remainingMs > 0) {
+    return {
+      active: false,
+      paused: true,
+      available: true,
+      startsAt: Number(stored.startsAt) || 0,
+      activeRemainingMs: 0,
+      remainingMs,
+      availableInMs: 0
+    };
+  }
+
+  if (
+    typeof stored.startsAt !== "number" ||
+    typeof stored.expiresAt !== "number" ||
+    typeof stored.cooldownUntil !== "number"
+  ) {
+    await extensionApi.storage.local.remove(DAILY_BREAK_KEY);
+    return {
+      active: false,
+      paused: false,
+      available: true,
+      startsAt: 0,
+      activeRemainingMs: 0,
+      remainingMs: 0,
+      availableInMs: 0
+    };
+  }
+
   if (now < stored.expiresAt) {
     return {
       active: true,
+      paused: false,
       available: false,
+      startsAt: stored.startsAt,
       activeRemainingMs: stored.expiresAt - now,
+      remainingMs: 0,
       availableInMs: stored.cooldownUntil - now
     };
   }
@@ -574,8 +638,11 @@ async function loadDailyBreakState() {
   if (now < stored.cooldownUntil) {
     return {
       active: false,
+      paused: false,
       available: false,
+      startsAt: stored.startsAt,
       activeRemainingMs: 0,
+      remainingMs: 0,
       availableInMs: stored.cooldownUntil - now
     };
   }
@@ -583,8 +650,11 @@ async function loadDailyBreakState() {
   await extensionApi.storage.local.remove(DAILY_BREAK_KEY);
   return {
     active: false,
+    paused: false,
     available: true,
+    startsAt: 0,
     activeRemainingMs: 0,
+    remainingMs: 0,
     availableInMs: 0
   };
 }
